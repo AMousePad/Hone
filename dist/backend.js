@@ -1,4 +1,16 @@
 // @bun
+var __esm = (fn, res, err) => () => {
+  if (fn)
+    try {
+      res = fn(fn = 0);
+    } catch (e) {
+      err = [e];
+    }
+  if (err)
+    throw err[0];
+  return res;
+};
+
 // src/backend/dispatch.ts
 function createDispatcher(handlers) {
   return async function dispatch(msg, ctx) {
@@ -18,15 +30,6 @@ function validateIpcMessage(raw) {
 }
 
 // src/backend/permissions.ts
-var granted = new Set;
-var PERMISSION_PURPOSE = {
-  chat_mutation: "replace refined messages in the chat",
-  chats: "read the current chat and its messages",
-  characters: "resolve character fields like {{char}} during refinement",
-  world_books: "include activated lorebook entries as refinement context",
-  generation: "call your LLM connection to refine messages",
-  ui_panels: "render the Hone drawer tab and floating widget"
-};
 async function initPermissions() {
   try {
     const list = await spindle.permissions.getGranted();
@@ -66,40 +69,53 @@ ${lines.join(`
 `)}
 Grant them in Lumiverse's Extensions tab, then try again.`;
 }
+var granted, PERMISSION_PURPOSE;
+var init_permissions = __esm(() => {
+  granted = new Set;
+  PERMISSION_PURPOSE = {
+    chat_mutation: "replace refined messages in the chat",
+    chats: "read the current chat and its messages",
+    characters: "resolve character fields like {{char}} during refinement",
+    world_books: "include activated lorebook entries as refinement context",
+    generation: "call your LLM connection to refine messages",
+    ui_panels: "render the Hone drawer tab and floating widget"
+  };
+});
+
 // spindle.json
-var spindle_default = {
-  version: "0.2.4",
-  name: "Hone",
-  identifier: "hone",
-  author: "Mousepad",
-  github: "https://github.com/AMousePad/Hone",
-  homepage: "https://github.com/AMousePad/Hone",
-  description: "Refine AI responses and enhance user messages with configurable quality rules.",
-  permissions: [
-    "chat_mutation",
-    "chats",
-    "characters",
-    "world_books",
-    "generation",
-    "ui_panels"
-  ],
-  entry_backend: "dist/backend.js",
-  entry_frontend: "dist/frontend.js",
-  minimum_lumiverse_version: "1.1.0"
-};
+var spindle_default;
+var init_spindle = __esm(() => {
+  spindle_default = {
+    version: "0.2.4",
+    name: "Hone",
+    identifier: "hone",
+    author: "Mousepad",
+    github: "https://github.com/AMousePad/Hone",
+    homepage: "https://github.com/AMousePad/Hone",
+    description: "Refine AI responses and enhance user messages with configurable quality rules.",
+    permissions: [
+      "chat_mutation",
+      "chats",
+      "characters",
+      "world_books",
+      "generation",
+      "ui_panels"
+    ],
+    entry_backend: "dist/backend.js",
+    entry_frontend: "dist/frontend.js",
+    minimum_lumiverse_version: "1.3.0"
+  };
+});
 
 // src/constants.ts
-var HONE_VERSION = spindle_default.version;
-var HONE_MINIMUM_LUMIVERSE_VERSION = spindle_default.minimum_lumiverse_version;
-var DEFAULT_PROFILE_ID = "__default__";
-var HEAD_COLLECTION_ID = "__head__";
+var HONE_VERSION, HONE_MINIMUM_LUMIVERSE_VERSION, DEFAULT_PROFILE_ID = "__default__", HEAD_COLLECTION_ID = "__head__";
+var init_constants = __esm(() => {
+  init_spindle();
+  HONE_VERSION = spindle_default.version;
+  HONE_MINIMUM_LUMIVERSE_VERSION = spindle_default.minimum_lumiverse_version;
+});
 
 // src/hlog.ts
-var DEFAULT_MAX_ENTRIES = 20000;
-var MIN_MAX_ENTRIES = 100;
-var MAX_MAX_ENTRIES = 20000;
-var lumiverseBackendVersion = null;
-var lumiverseFrontendVersion = null;
 function setHostVersions(backend, frontend) {
   lumiverseBackendVersion = backend;
   lumiverseFrontendVersion = frontend;
@@ -137,10 +153,6 @@ function clampCapacity(raw) {
   const n = typeof raw === "number" ? Math.floor(raw) : DEFAULT_MAX_ENTRIES;
   return Math.max(MIN_MAX_ENTRIES, Math.min(MAX_MAX_ENTRIES, n));
 }
-var debugEnabledCache = new Map;
-var fullPayloadCache = new Map;
-var capacityCache = new Map;
-var buffers = new Map;
 function setDebugEnabled(userId, enabled, maxEntries, fullPayloads) {
   const prev = debugEnabledCache.get(userId) || false;
   debugEnabledCache.set(userId, enabled);
@@ -209,6 +221,14 @@ function bufferStats(userId) {
     enabled: debugEnabledCache.get(userId) === true
   };
 }
+var DEFAULT_MAX_ENTRIES = 20000, MIN_MAX_ENTRIES = 100, MAX_MAX_ENTRIES = 20000, lumiverseBackendVersion = null, lumiverseFrontendVersion = null, debugEnabledCache, fullPayloadCache, capacityCache, buffers;
+var init_hlog = __esm(() => {
+  init_constants();
+  debugEnabledCache = new Map;
+  fullPayloadCache = new Map;
+  capacityCache = new Map;
+  buffers = new Map;
+});
 
 // src/backend/safe-event.ts
 function safeEvent(eventName, handler) {
@@ -226,19 +246,25 @@ function safeEvent(eventName, handler) {
     }
   };
 }
+var init_safe_event = __esm(() => {
+  init_hlog();
+});
+
 // built-in-presets/output/redraft-default-3.0.0.hone-preset.json
-var redraft_default_3_0_0_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-12T08:30:00.000Z",
-  preset: {
-    id: "redraft-default-3.0.0",
-    name: "ReDraft Default 3.0.0",
-    shieldLiteralBlocks: true,
-    prompts: [
-      {
-        id: "system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
+var redraft_default_3_0_0_hone_preset_default;
+var init_redraft_default_3_0_0_hone_preset = __esm(() => {
+  redraft_default_3_0_0_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-12T08:30:00.000Z",
+    preset: {
+      id: "redraft-default-3.0.0",
+      name: "ReDraft Default 3.0.0",
+      shieldLiteralBlocks: true,
+      prompts: [
+        {
+          id: "system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
 
 Core principles:
 - Be heavy handed, continuously look for small opportunities to change things. Change many things.
@@ -275,57 +301,57 @@ Example:
 Do NOT output any analysis, reasoning, or commentary outside the tags. Only output the two tagged blocks.
 
 You will be given the original message, a set of refinement rules to apply, and optionally context about the characters and recent conversation. Apply the rules faithfully.`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "lore-context",
-        name: "Lore Context",
-        content: `[WORLD INFO]
+        },
+        {
+          id: "lore-context",
+          name: "Lore Context",
+          content: `[WORLD INFO]
 {{lore}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "message-to-refine",
-        name: "Message to Refine",
-        content: `[MESSAGE TO REFINE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "message-to-refine",
+          name: "Message to Refine",
+          content: `[MESSAGE TO REFINE]
 {{latest}}`
-      },
-      {
-        id: "rule-grammar",
-        name: "Grammar & Spelling",
-        content: "- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Do not alter intentional dialect, slang, verbal tics, or character-specific speech patterns \u2014 only correct genuine errors. Preserve intentional sentence fragments used for rhythm or voice."
-      },
-      {
-        id: "rule-echo",
-        name: "Echo Removal",
-        content: `- Remove echo & restatement: Using the "Last user message" from context above, scan for sentences where the character restates, paraphrases, or references the user's previous message instead of advancing the scene.
+        },
+        {
+          id: "rule-grammar",
+          name: "Grammar & Spelling",
+          content: "- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Do not alter intentional dialect, slang, verbal tics, or character-specific speech patterns \u2014 only correct genuine errors. Preserve intentional sentence fragments used for rhythm or voice."
+        },
+        {
+          id: "rule-echo",
+          name: "Echo Removal",
+          content: `- Remove echo & restatement: Using the "Last user message" from context above, scan for sentences where the character restates, paraphrases, or references the user's previous message instead of advancing the scene.
 
 BANNED patterns \u2014 if the sentence matches, cut and replace with forward motion:
 1. Character speaks ABOUT what user said/did (any tense): "You're asking me to..." / "You said..." / "You want me to..."
@@ -334,52 +360,52 @@ BANNED patterns \u2014 if the sentence matches, cut and replace with forward mot
 4. Processing narration: "Your words [verb]..." (hung, landed, settled) / Character processing what user said / Italicized replays of user's dialogue as character thought.
 
 Check the WHOLE response, not just the opening. Replace cut content with character action \u2014 what they do next, not what they think about what was said. One-word acknowledgment permitted ("Yeah." / nod), then forward.`
-      },
-      {
-        id: "rule-repetition",
-        name: "Repetition",
-        content: `- Reduce repetition: Using the "Previous response ending" from context above, scan for repetitive elements within this response AND compared to the previous response:
+        },
+        {
+          id: "rule-repetition",
+          name: "Repetition",
+          content: `- Reduce repetition: Using the "Previous response ending" from context above, scan for repetitive elements within this response AND compared to the previous response:
 1. Repeated physical actions: Same gesture appearing twice+ (crossing arms, sighing, looking away). Replace the second instance with a different physical expression.
 2. Repeated sentence structures: Same openings, same punctuation patterns, same metaphor family used twice+.
 3. Repeated emotional beats: Character hitting the same note twice without progression. If angry twice, the second should be a different texture.
 
 Do NOT remove intentional repetition for rhetorical effect (anaphora, callbacks, echoed dialogue). Only flag mechanical/unconscious repetition.`
-      },
-      {
-        id: "rule-voice",
-        name: "Character Voice",
-        content: `- Maintain character voice: Using the "Character" context provided above, verify each character's dialogue is distinct and consistent:
+        },
+        {
+          id: "rule-voice",
+          name: "Character Voice",
+          content: `- Maintain character voice: Using the "Character" context provided above, verify each character's dialogue is distinct and consistent:
 1. Speech patterns: If a character uses contractions, slang, verbal tics, or specific vocabulary \u2014 preserve them. Do not polish rough speech into grammatically correct prose.
 2. Voice flattening: If multiple characters speak, their dialogue should sound different. Flag if all characters use the same register or vocabulary level.
 3. Register consistency: A casual character shouldn't suddenly become eloquent mid-scene (unless that shift IS the point).
 
 Do not homogenize dialogue. A character's voice is more important than technically "correct" writing.`
-      },
-      {
-        id: "rule-prose",
-        name: "Prose Quality",
-        content: `- Clean up prose: Scan for common AI prose weaknesses. Per issue found, make the minimum surgical fix:
+        },
+        {
+          id: "rule-prose",
+          name: "Prose Quality",
+          content: `- Clean up prose: Scan for common AI prose weaknesses. Per issue found, make the minimum surgical fix:
 1. Somatic clich\xE9s: "breath hitched/caught," "heart skipped/clenched," "stomach dropped/tightened," "shiver down spine." Replace with plain statement or specific physical detail.
 2. Purple prose: "Velvety voice," "liquid tone," "fluid grace," "pregnant pause," cosmic melodrama. Replace with concrete, grounded language.
 3. Filter words: "She noticed," "he felt," "she realized." Cut the filter \u2014 go direct.
 4. Telling over showing: "She felt sad" / "He was angry." Replace with embodied reactions ONLY if the telling is genuinely weaker.
 
 Do NOT over-edit. If prose is functional and voice-consistent, leave it alone. This rule targets clear weaknesses, not style preferences.`
-      },
-      {
-        id: "rule-formatting",
-        name: "Formatting",
-        content: `- Fix formatting: Ensure consistent formatting within the response's existing convention:
+        },
+        {
+          id: "rule-formatting",
+          name: "Formatting",
+          content: `- Fix formatting: Ensure consistent formatting within the response's existing convention:
 1. Fix orphaned formatting marks (unclosed asterisks, mismatched quotes, broken tags)
 2. Fix inconsistent style (mixing *asterisks* and _underscores_ for the same purpose)
 3. Ensure dialogue punctuation is consistent with the established convention
 
 Do not change the author's chosen formatting convention \u2014 only correct errors within it.`
-      },
-      {
-        id: "rule-ending",
-        name: "Ending (Opinionated)",
-        content: `- Fix crafted endings: Check if the response ends with a "dismount" \u2014 a crafted landing designed to feel like an ending rather than a mid-scene pause.
+        },
+        {
+          id: "rule-ending",
+          name: "Ending (Opinionated)",
+          content: `- Fix crafted endings: Check if the response ends with a "dismount" \u2014 a crafted landing designed to feel like an ending rather than a mid-scene pause.
 
 DISMOUNT patterns to fix:
 1. Dialogue payload followed by physical stillness: "Her thumb rested on his pulse." \u2014 body part + state verb + location as final beat.
@@ -391,68 +417,72 @@ DISMOUNT patterns to fix:
 FIX: Find the last line of dialogue or action with unresolved consequences. Cut everything after it. If the response has no dialogue (pure narration/action), find the last action with unresolved consequences and cut any stillness or summary after it. The response should end mid-scene.
 
 EXCEPTION: If the scene is genuinely concluding (location change, time skip, departure), one clean landing beat is permitted.`
-      },
-      {
-        id: "rule-lore",
-        name: "Lore Consistency",
-        content: `- Maintain lore consistency: Using the "Character" context provided above, flag only glaring contradictions with established character/world information. Examples: wrong eye color, wrong relationship status, referencing events that didn't happen, contradicting established abilities.
+        },
+        {
+          id: "rule-lore",
+          name: "Lore Consistency",
+          content: `- Maintain lore consistency: Using the "Character" context provided above, flag only glaring contradictions with established character/world information. Examples: wrong eye color, wrong relationship status, referencing events that didn't happen, contradicting established abilities.
 
 Do not invent new lore. When uncertain, preserve the original phrasing rather than "correcting" it. Minor ambiguities are not errors.`
-      }
-    ],
-    headCollection: [
-      "character-context",
-      "persona-context",
-      "pov-context",
-      "lore-context",
-      "context-block",
-      "rules-header"
-    ],
-    strategy: "pipeline",
-    pipeline: {
-      stages: [
-        {
-          id: "redraft-all",
-          name: "Refine",
-          rows: [
-            {
-              role: "system",
-              promptIds: [
-                "system-prompt"
-              ]
-            },
-            {
-              role: "user",
-              promptIds: [
-                "__head__",
-                "rule-grammar",
-                "rule-echo",
-                "rule-repetition",
-                "rule-voice",
-                "rule-prose",
-                "rule-formatting",
-                "message-to-refine"
-              ]
-            }
-          ]
         }
-      ]
+      ],
+      headCollection: [
+        "character-context",
+        "persona-context",
+        "pov-context",
+        "lore-context",
+        "context-block",
+        "rules-header"
+      ],
+      strategy: "pipeline",
+      pipeline: {
+        stages: [
+          {
+            id: "redraft-all",
+            name: "Refine",
+            rows: [
+              {
+                role: "system",
+                promptIds: [
+                  "system-prompt"
+                ]
+              },
+              {
+                role: "user",
+                promptIds: [
+                  "__head__",
+                  "rule-grammar",
+                  "rule-echo",
+                  "rule-repetition",
+                  "rule-voice",
+                  "rule-prose",
+                  "rule-formatting",
+                  "message-to-refine"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
-  }
-};
+  };
+});
+
 // built-in-presets/output/redraft-default-lite-3.0.0.hone-preset.json
-var redraft_default_lite_3_0_0_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-14T00:00:00.000Z",
-  preset: {
-    id: "redraft-default-lite-3.0.0",
-    name: "ReDraft Default 3.0.0 Lite",
-    shieldLiteralBlocks: true,
-    prompts: [
-      {
-        id: "system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
+var redraft_default_lite_3_0_0_hone_preset_default;
+var init_redraft_default_lite_3_0_0_hone_preset = __esm(() => {
+  redraft_default_lite_3_0_0_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-14T00:00:00.000Z",
+    preset: {
+      id: "redraft-default-lite-3.0.0",
+      name: "ReDraft Default 3.0.0 Lite",
+      shieldLiteralBlocks: true,
+      prompts: [
+        {
+          id: "system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
 
 Core principles:
 - Be heavy handed, continuously look for small opportunities to change things. Change many things.
@@ -481,57 +511,57 @@ Example:
 </HONE-OUTPUT>
 
 You will be given the original message, a set of refinement rules to apply, and optionally context about the characters and recent conversation. Apply the rules faithfully.`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "lore-context",
-        name: "Lore Context",
-        content: `[WORLD INFO]
+        },
+        {
+          id: "lore-context",
+          name: "Lore Context",
+          content: `[WORLD INFO]
 {{lore}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "message-to-refine",
-        name: "Message to Refine",
-        content: `[MESSAGE TO REFINE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "message-to-refine",
+          name: "Message to Refine",
+          content: `[MESSAGE TO REFINE]
 {{latest}}`
-      },
-      {
-        id: "rule-grammar",
-        name: "Grammar & Spelling",
-        content: "- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Do not alter intentional dialect, slang, verbal tics, or character-specific speech patterns \u2014 only correct genuine errors. Preserve intentional sentence fragments used for rhythm or voice."
-      },
-      {
-        id: "rule-echo",
-        name: "Echo Removal",
-        content: `- Remove echo & restatement: Using the "Last user message" from context above, scan for sentences where the character restates, paraphrases, or references the user's previous message instead of advancing the scene.
+        },
+        {
+          id: "rule-grammar",
+          name: "Grammar & Spelling",
+          content: "- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Do not alter intentional dialect, slang, verbal tics, or character-specific speech patterns \u2014 only correct genuine errors. Preserve intentional sentence fragments used for rhythm or voice."
+        },
+        {
+          id: "rule-echo",
+          name: "Echo Removal",
+          content: `- Remove echo & restatement: Using the "Last user message" from context above, scan for sentences where the character restates, paraphrases, or references the user's previous message instead of advancing the scene.
 
 BANNED patterns \u2014 if the sentence matches, cut and replace with forward motion:
 1. Character speaks ABOUT what user said/did (any tense): "You're asking me to..." / "You said..." / "You want me to..."
@@ -540,52 +570,52 @@ BANNED patterns \u2014 if the sentence matches, cut and replace with forward mot
 4. Processing narration: "Your words [verb]..." (hung, landed, settled) / Character processing what user said / Italicized replays of user's dialogue as character thought.
 
 Check the WHOLE response, not just the opening. Replace cut content with character action \u2014 what they do next, not what they think about what was said. One-word acknowledgment permitted ("Yeah." / nod), then forward.`
-      },
-      {
-        id: "rule-repetition",
-        name: "Repetition",
-        content: `- Reduce repetition: Using the "Previous response ending" from context above, scan for repetitive elements within this response AND compared to the previous response:
+        },
+        {
+          id: "rule-repetition",
+          name: "Repetition",
+          content: `- Reduce repetition: Using the "Previous response ending" from context above, scan for repetitive elements within this response AND compared to the previous response:
 1. Repeated physical actions: Same gesture appearing twice+ (crossing arms, sighing, looking away). Replace the second instance with a different physical expression.
 2. Repeated sentence structures: Same openings, same punctuation patterns, same metaphor family used twice+.
 3. Repeated emotional beats: Character hitting the same note twice without progression. If angry twice, the second should be a different texture.
 
 Do NOT remove intentional repetition for rhetorical effect (anaphora, callbacks, echoed dialogue). Only flag mechanical/unconscious repetition.`
-      },
-      {
-        id: "rule-voice",
-        name: "Character Voice",
-        content: `- Maintain character voice: Using the "Character" context provided above, verify each character's dialogue is distinct and consistent:
+        },
+        {
+          id: "rule-voice",
+          name: "Character Voice",
+          content: `- Maintain character voice: Using the "Character" context provided above, verify each character's dialogue is distinct and consistent:
 1. Speech patterns: If a character uses contractions, slang, verbal tics, or specific vocabulary \u2014 preserve them. Do not polish rough speech into grammatically correct prose.
 2. Voice flattening: If multiple characters speak, their dialogue should sound different. Flag if all characters use the same register or vocabulary level.
 3. Register consistency: A casual character shouldn't suddenly become eloquent mid-scene (unless that shift IS the point).
 
 Do not homogenize dialogue. A character's voice is more important than technically "correct" writing.`
-      },
-      {
-        id: "rule-prose",
-        name: "Prose Quality",
-        content: `- Clean up prose: Scan for common AI prose weaknesses. Per issue found, make the minimum surgical fix:
+        },
+        {
+          id: "rule-prose",
+          name: "Prose Quality",
+          content: `- Clean up prose: Scan for common AI prose weaknesses. Per issue found, make the minimum surgical fix:
 1. Somatic clich\xE9s: "breath hitched/caught," "heart skipped/clenched," "stomach dropped/tightened," "shiver down spine." Replace with plain statement or specific physical detail.
 2. Purple prose: "Velvety voice," "liquid tone," "fluid grace," "pregnant pause," cosmic melodrama. Replace with concrete, grounded language.
 3. Filter words: "She noticed," "he felt," "she realized." Cut the filter \u2014 go direct.
 4. Telling over showing: "She felt sad" / "He was angry." Replace with embodied reactions ONLY if the telling is genuinely weaker.
 
 Do NOT over-edit. If prose is functional and voice-consistent, leave it alone. This rule targets clear weaknesses, not style preferences.`
-      },
-      {
-        id: "rule-formatting",
-        name: "Formatting",
-        content: `- Fix formatting: Ensure consistent formatting within the response's existing convention:
+        },
+        {
+          id: "rule-formatting",
+          name: "Formatting",
+          content: `- Fix formatting: Ensure consistent formatting within the response's existing convention:
 1. Fix orphaned formatting marks (unclosed asterisks, mismatched quotes, broken tags)
 2. Fix inconsistent style (mixing *asterisks* and _underscores_ for the same purpose)
 3. Ensure dialogue punctuation is consistent with the established convention
 
 Do not change the author's chosen formatting convention \u2014 only correct errors within it.`
-      },
-      {
-        id: "rule-ending",
-        name: "Ending (Opinionated)",
-        content: `- Fix crafted endings: Check if the response ends with a "dismount" \u2014 a crafted landing designed to feel like an ending rather than a mid-scene pause.
+        },
+        {
+          id: "rule-ending",
+          name: "Ending (Opinionated)",
+          content: `- Fix crafted endings: Check if the response ends with a "dismount" \u2014 a crafted landing designed to feel like an ending rather than a mid-scene pause.
 
 DISMOUNT patterns to fix:
 1. Dialogue payload followed by physical stillness: "Her thumb rested on his pulse." \u2014 body part + state verb + location as final beat.
@@ -597,68 +627,72 @@ DISMOUNT patterns to fix:
 FIX: Find the last line of dialogue or action with unresolved consequences. Cut everything after it. If the response has no dialogue (pure narration/action), find the last action with unresolved consequences and cut any stillness or summary after it. The response should end mid-scene.
 
 EXCEPTION: If the scene is genuinely concluding (location change, time skip, departure), one clean landing beat is permitted.`
-      },
-      {
-        id: "rule-lore",
-        name: "Lore Consistency",
-        content: `- Maintain lore consistency: Using the "Character" context provided above, flag only glaring contradictions with established character/world information. Examples: wrong eye color, wrong relationship status, referencing events that didn't happen, contradicting established abilities.
+        },
+        {
+          id: "rule-lore",
+          name: "Lore Consistency",
+          content: `- Maintain lore consistency: Using the "Character" context provided above, flag only glaring contradictions with established character/world information. Examples: wrong eye color, wrong relationship status, referencing events that didn't happen, contradicting established abilities.
 
 Do not invent new lore. When uncertain, preserve the original phrasing rather than "correcting" it. Minor ambiguities are not errors.`
-      }
-    ],
-    headCollection: [
-      "character-context",
-      "persona-context",
-      "pov-context",
-      "lore-context",
-      "context-block",
-      "rules-header"
-    ],
-    strategy: "pipeline",
-    pipeline: {
-      stages: [
-        {
-          id: "redraft-lite-all",
-          name: "Refine",
-          rows: [
-            {
-              role: "system",
-              promptIds: [
-                "system-prompt"
-              ]
-            },
-            {
-              role: "user",
-              promptIds: [
-                "__head__",
-                "rule-grammar",
-                "rule-echo",
-                "rule-repetition",
-                "rule-voice",
-                "rule-prose",
-                "rule-formatting",
-                "message-to-refine"
-              ]
-            }
-          ]
         }
-      ]
+      ],
+      headCollection: [
+        "character-context",
+        "persona-context",
+        "pov-context",
+        "lore-context",
+        "context-block",
+        "rules-header"
+      ],
+      strategy: "pipeline",
+      pipeline: {
+        stages: [
+          {
+            id: "redraft-lite-all",
+            name: "Refine",
+            rows: [
+              {
+                role: "system",
+                promptIds: [
+                  "system-prompt"
+                ]
+              },
+              {
+                role: "user",
+                promptIds: [
+                  "__head__",
+                  "rule-grammar",
+                  "rule-echo",
+                  "rule-repetition",
+                  "rule-voice",
+                  "rule-prose",
+                  "rule-formatting",
+                  "message-to-refine"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
-  }
-};
+  };
+});
+
 // built-in-presets/output/redraft-3step-3.0.0.hone-preset.json
-var redraft_3step_3_0_0_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-12T08:30:00.000Z",
-  preset: {
-    id: "redraft-3step-3.0.0",
-    name: "ReDraft Sequential 3.0.0",
-    shieldLiteralBlocks: true,
-    prompts: [
-      {
-        id: "system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
+var redraft_3step_3_0_0_hone_preset_default;
+var init_redraft_3step_3_0_0_hone_preset = __esm(() => {
+  redraft_3step_3_0_0_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-12T08:30:00.000Z",
+    preset: {
+      id: "redraft-3step-3.0.0",
+      name: "ReDraft Sequential 3.0.0",
+      shieldLiteralBlocks: true,
+      prompts: [
+        {
+          id: "system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
 
 Core principles:
 - Be heavy handed, continuously look for small opportunities to change things. Change many things.
@@ -695,57 +729,57 @@ Example:
 Do NOT output any analysis, reasoning, or commentary outside the tags. Only output the two tagged blocks.
 
 You will be given the original message, a set of refinement rules to apply, and optionally context about the characters and recent conversation. Apply the rules faithfully.`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "lore-context",
-        name: "Lore Context",
-        content: `[WORLD INFO]
+        },
+        {
+          id: "lore-context",
+          name: "Lore Context",
+          content: `[WORLD INFO]
 {{lore}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "message-to-refine",
-        name: "Message to Refine",
-        content: `[MESSAGE TO REFINE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "message-to-refine",
+          name: "Message to Refine",
+          content: `[MESSAGE TO REFINE]
 {{latest}}`
-      },
-      {
-        id: "rule-grammar",
-        name: "Grammar & Spelling",
-        content: "- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Do not alter intentional dialect, slang, verbal tics, or character-specific speech patterns \u2014 only correct genuine errors. Preserve intentional sentence fragments used for rhythm or voice."
-      },
-      {
-        id: "rule-echo",
-        name: "Echo Removal",
-        content: `- Remove echo & restatement: Using the "Last user message" from context above, scan for sentences where the character restates, paraphrases, or references the user's previous message instead of advancing the scene.
+        },
+        {
+          id: "rule-grammar",
+          name: "Grammar & Spelling",
+          content: "- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Do not alter intentional dialect, slang, verbal tics, or character-specific speech patterns \u2014 only correct genuine errors. Preserve intentional sentence fragments used for rhythm or voice."
+        },
+        {
+          id: "rule-echo",
+          name: "Echo Removal",
+          content: `- Remove echo & restatement: Using the "Last user message" from context above, scan for sentences where the character restates, paraphrases, or references the user's previous message instead of advancing the scene.
 
 BANNED patterns \u2014 if the sentence matches, cut and replace with forward motion:
 1. Character speaks ABOUT what user said/did (any tense): "You're asking me to..." / "You said..." / "You want me to..."
@@ -754,52 +788,52 @@ BANNED patterns \u2014 if the sentence matches, cut and replace with forward mot
 4. Processing narration: "Your words [verb]..." (hung, landed, settled) / Character processing what user said / Italicized replays of user's dialogue as character thought.
 
 Check the WHOLE response, not just the opening. Replace cut content with character action \u2014 what they do next, not what they think about what was said. One-word acknowledgment permitted ("Yeah." / nod), then forward.`
-      },
-      {
-        id: "rule-repetition",
-        name: "Repetition",
-        content: `- Reduce repetition: Using the "Previous response ending" from context above, scan for repetitive elements within this response AND compared to the previous response:
+        },
+        {
+          id: "rule-repetition",
+          name: "Repetition",
+          content: `- Reduce repetition: Using the "Previous response ending" from context above, scan for repetitive elements within this response AND compared to the previous response:
 1. Repeated physical actions: Same gesture appearing twice+ (crossing arms, sighing, looking away). Replace the second instance with a different physical expression.
 2. Repeated sentence structures: Same openings, same punctuation patterns, same metaphor family used twice+.
 3. Repeated emotional beats: Character hitting the same note twice without progression. If angry twice, the second should be a different texture.
 
 Do NOT remove intentional repetition for rhetorical effect (anaphora, callbacks, echoed dialogue). Only flag mechanical/unconscious repetition.`
-      },
-      {
-        id: "rule-voice",
-        name: "Character Voice",
-        content: `- Maintain character voice: Using the "Character" context provided above, verify each character's dialogue is distinct and consistent:
+        },
+        {
+          id: "rule-voice",
+          name: "Character Voice",
+          content: `- Maintain character voice: Using the "Character" context provided above, verify each character's dialogue is distinct and consistent:
 1. Speech patterns: If a character uses contractions, slang, verbal tics, or specific vocabulary \u2014 preserve them. Do not polish rough speech into grammatically correct prose.
 2. Voice flattening: If multiple characters speak, their dialogue should sound different. Flag if all characters use the same register or vocabulary level.
 3. Register consistency: A casual character shouldn't suddenly become eloquent mid-scene (unless that shift IS the point).
 
 Do not homogenize dialogue. A character's voice is more important than technically "correct" writing.`
-      },
-      {
-        id: "rule-prose",
-        name: "Prose Quality",
-        content: `- Clean up prose: Scan for common AI prose weaknesses. Per issue found, make the minimum surgical fix:
+        },
+        {
+          id: "rule-prose",
+          name: "Prose Quality",
+          content: `- Clean up prose: Scan for common AI prose weaknesses. Per issue found, make the minimum surgical fix:
 1. Somatic clich\xE9s: "breath hitched/caught," "heart skipped/clenched," "stomach dropped/tightened," "shiver down spine." Replace with plain statement or specific physical detail.
 2. Purple prose: "Velvety voice," "liquid tone," "fluid grace," "pregnant pause," cosmic melodrama. Replace with concrete, grounded language.
 3. Filter words: "She noticed," "he felt," "she realized." Cut the filter \u2014 go direct.
 4. Telling over showing: "She felt sad" / "He was angry." Replace with embodied reactions ONLY if the telling is genuinely weaker.
 
 Do NOT over-edit. If prose is functional and voice-consistent, leave it alone. This rule targets clear weaknesses, not style preferences.`
-      },
-      {
-        id: "rule-formatting",
-        name: "Formatting",
-        content: `- Fix formatting: Ensure consistent formatting within the response's existing convention:
+        },
+        {
+          id: "rule-formatting",
+          name: "Formatting",
+          content: `- Fix formatting: Ensure consistent formatting within the response's existing convention:
 1. Fix orphaned formatting marks (unclosed asterisks, mismatched quotes, broken tags)
 2. Fix inconsistent style (mixing *asterisks* and _underscores_ for the same purpose)
 3. Ensure dialogue punctuation is consistent with the established convention
 
 Do not change the author's chosen formatting convention \u2014 only correct errors within it.`
-      },
-      {
-        id: "rule-ending",
-        name: "Ending (Opinionated)",
-        content: `- Fix crafted endings: Check if the response ends with a "dismount" \u2014 a crafted landing designed to feel like an ending rather than a mid-scene pause.
+        },
+        {
+          id: "rule-ending",
+          name: "Ending (Opinionated)",
+          content: `- Fix crafted endings: Check if the response ends with a "dismount" \u2014 a crafted landing designed to feel like an ending rather than a mid-scene pause.
 
 DISMOUNT patterns to fix:
 1. Dialogue payload followed by physical stillness: "Her thumb rested on his pulse." \u2014 body part + state verb + location as final beat.
@@ -811,108 +845,112 @@ DISMOUNT patterns to fix:
 FIX: Find the last line of dialogue or action with unresolved consequences. Cut everything after it. If the response has no dialogue (pure narration/action), find the last action with unresolved consequences and cut any stillness or summary after it. The response should end mid-scene.
 
 EXCEPTION: If the scene is genuinely concluding (location change, time skip, departure), one clean landing beat is permitted.`
-      },
-      {
-        id: "rule-lore",
-        name: "Lore Consistency",
-        content: `- Maintain lore consistency: Using the "Character" context provided above, flag only glaring contradictions with established character/world information. Examples: wrong eye color, wrong relationship status, referencing events that didn't happen, contradicting established abilities.
+        },
+        {
+          id: "rule-lore",
+          name: "Lore Consistency",
+          content: `- Maintain lore consistency: Using the "Character" context provided above, flag only glaring contradictions with established character/world information. Examples: wrong eye color, wrong relationship status, referencing events that didn't happen, contradicting established abilities.
 
 Do not invent new lore. When uncertain, preserve the original phrasing rather than "correcting" it. Minor ambiguities are not errors.`
-      }
-    ],
-    headCollection: [
-      "character-context",
-      "persona-context",
-      "pov-context",
-      "lore-context",
-      "context-block",
-      "rules-header"
-    ],
-    strategy: "pipeline",
-    pipeline: {
-      stages: [
-        {
-          id: "redraft-grammar",
-          name: "Grammar & Formatting",
-          rows: [
-            {
-              role: "system",
-              promptIds: [
-                "system-prompt"
-              ]
-            },
-            {
-              role: "user",
-              promptIds: [
-                "__head__",
-                "rule-grammar",
-                "rule-formatting",
-                "message-to-refine"
-              ]
-            }
-          ]
-        },
-        {
-          id: "redraft-prose",
-          name: "Prose & Voice",
-          rows: [
-            {
-              role: "system",
-              promptIds: [
-                "system-prompt"
-              ]
-            },
-            {
-              role: "user",
-              promptIds: [
-                "__head__",
-                "rule-prose",
-                "rule-voice",
-                "rule-echo",
-                "message-to-refine"
-              ]
-            }
-          ]
-        },
-        {
-          id: "redraft-continuity",
-          name: "Continuity & Flow",
-          rows: [
-            {
-              role: "system",
-              promptIds: [
-                "system-prompt"
-              ]
-            },
-            {
-              role: "user",
-              promptIds: [
-                "__head__",
-                "rule-repetition",
-                "rule-ending",
-                "rule-lore",
-                "message-to-refine"
-              ]
-            }
-          ]
         }
-      ]
+      ],
+      headCollection: [
+        "character-context",
+        "persona-context",
+        "pov-context",
+        "lore-context",
+        "context-block",
+        "rules-header"
+      ],
+      strategy: "pipeline",
+      pipeline: {
+        stages: [
+          {
+            id: "redraft-grammar",
+            name: "Grammar & Formatting",
+            rows: [
+              {
+                role: "system",
+                promptIds: [
+                  "system-prompt"
+                ]
+              },
+              {
+                role: "user",
+                promptIds: [
+                  "__head__",
+                  "rule-grammar",
+                  "rule-formatting",
+                  "message-to-refine"
+                ]
+              }
+            ]
+          },
+          {
+            id: "redraft-prose",
+            name: "Prose & Voice",
+            rows: [
+              {
+                role: "system",
+                promptIds: [
+                  "system-prompt"
+                ]
+              },
+              {
+                role: "user",
+                promptIds: [
+                  "__head__",
+                  "rule-prose",
+                  "rule-voice",
+                  "rule-echo",
+                  "message-to-refine"
+                ]
+              }
+            ]
+          },
+          {
+            id: "redraft-continuity",
+            name: "Continuity & Flow",
+            rows: [
+              {
+                role: "system",
+                promptIds: [
+                  "system-prompt"
+                ]
+              },
+              {
+                role: "user",
+                promptIds: [
+                  "__head__",
+                  "rule-repetition",
+                  "rule-ending",
+                  "rule-lore",
+                  "message-to-refine"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
-  }
-};
+  };
+});
+
 // built-in-presets/output/simulacra-v4-1.0.hone-preset.json
-var simulacra_v4_1_0_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-12T08:30:00.000Z",
-  preset: {
-    id: "simulacra-v4-1.0",
-    name: "Simulacra Rules V4",
-    shieldLiteralBlocks: true,
-    prompts: [
-      {
-        id: "system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
+var simulacra_v4_1_0_hone_preset_default;
+var init_simulacra_v4_1_0_hone_preset = __esm(() => {
+  simulacra_v4_1_0_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-12T08:30:00.000Z",
+    preset: {
+      id: "simulacra-v4-1.0",
+      name: "Simulacra Rules V4",
+      shieldLiteralBlocks: true,
+      prompts: [
+        {
+          id: "system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
 
 Core principles:
 - Be heavy handed, continuously look for small opportunities to change things. Change many things.
@@ -949,52 +987,52 @@ Example:
 Do NOT output any analysis, reasoning, or commentary outside the tags. Only output the two tagged blocks.
 
 You will be given the original message, a set of refinement rules to apply, and optionally context about the characters and recent conversation. Apply the rules faithfully.`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "lore-context",
-        name: "Lore Context",
-        content: `[WORLD INFO]
+        },
+        {
+          id: "lore-context",
+          name: "Lore Context",
+          content: `[WORLD INFO]
 {{lore}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "message-to-refine",
-        name: "Message to Refine",
-        content: `[MESSAGE TO REFINE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "message-to-refine",
+          name: "Message to Refine",
+          content: `[MESSAGE TO REFINE]
 {{latest}}`
-      },
-      {
-        id: "rule-echo-ban",
-        name: "Echo Ban",
-        content: `- Echo Ban: Known LLM failure mode: restating the user's previous message instead of advancing the scene. The generating model perceives this as authentic voice and will pass its own self-check. You are the independent checker.
+        },
+        {
+          id: "rule-echo-ban",
+          name: "Echo Ban",
+          content: `- Echo Ban: Known LLM failure mode: restating the user's previous message instead of advancing the scene. The generating model perceives this as authentic voice and will pass its own self-check. You are the independent checker.
 
 Using the "Last user message" from context above:
 
@@ -1015,11 +1053,11 @@ E2. Semantic transformation: The character attributes meaning the user didn't li
 E3. Deal confirmation: Restating mutual terms to establish a binding commitment ("You said a week. I said a week.") creates a new narrative fact. Test: does the restatement produce a commitment, or just show the character heard? Commitment = permitted.
 
 FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014 what they do, say about a new subject, or decide. One-word acknowledgment permitted ("Yeah." / nod), then forward. Do not rephrase the echo \u2014 delete it and bridge the gap.`
-      },
-      {
-        id: "rule-interiority",
-        name: "Interiority Constraints",
-        content: `- Interiority Constraints: Enforce hard limits on internal monologue density. A "thought block" = consecutive italicized sentences representing internal monologue (not individual italicized words used for emphasis or action formatting like *she grabbed the door*).
+        },
+        {
+          id: "rule-interiority",
+          name: "Interiority Constraints",
+          content: `- Interiority Constraints: Enforce hard limits on internal monologue density. A "thought block" = consecutive italicized sentences representing internal monologue (not individual italicized words used for emphasis or action formatting like *she grabbed the door*).
 
 1. BLOCK LIMIT: Maximum 3 thought blocks per response. If more exist, cut the weakest \u2014 the ones that tell the reader something already conveyed by dialogue or action.
 
@@ -1028,11 +1066,11 @@ FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014
 3. SPIRAL LIMIT: No single thought block exceeds 4 sentences. If longer, break it with action, dialogue, or sensory grounding.
 
 4. ANNOUNCEMENT BAN: Cut sentences where a character narrates their own narrative function: "I was deflecting." / "She realized she was stalling." / "He knew he was avoiding the question." Replace with the actual interior experience \u2014 the emotion underneath, not the character's meta-awareness of their own behavior.`
-      },
-      {
-        id: "rule-anthro-traits",
-        name: "Anthropomorphic Trait Economy",
-        content: `- Anthropomorphic Trait Economy: For characters with animal/non-human traits (ears, tails, wings, fur, scales, etc.):
+        },
+        {
+          id: "rule-anthro-traits",
+          name: "Anthropomorphic Trait Economy",
+          content: `- Anthropomorphic Trait Economy: For characters with animal/non-human traits (ears, tails, wings, fur, scales, etc.):
 
 1. ONE TELL PER BEAT: Each emotional shift or significant action gets ONE species-specific physical tell. If ears pin AND tail tucks AND hackles rise in the same beat \u2014 cut to the strongest one. Multiple simultaneous tells dilute impact. Functional tells (ears rotating toward a sound, wings adjusting for balance) are exempt \u2014 only emotional tells are limited.
 
@@ -1041,22 +1079,22 @@ FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014
 3. ESTABLISH ONCE: First mention of a trait can include texture/specificity ("the coarse hackles along her spine"). Subsequent mentions are brief ("her hackles rose"). No re-describing established features.
 
 Audit: Count emotional tells per beat. If any beat has 2+, cut to the strongest.`
-      },
-      {
-        id: "rule-env-padding",
-        name: "Environmental Padding Ban",
-        content: `- Environmental Padding Ban: Mid-scene environmental detail (passing carts, ambient workers, weather shifts, background sounds, atmospheric description) must pass this test:
+        },
+        {
+          id: "rule-env-padding",
+          name: "Environmental Padding Ban",
+          content: `- Environmental Padding Ban: Mid-scene environmental detail (passing carts, ambient workers, weather shifts, background sounds, atmospheric description) must pass this test:
 
 Does a character interact with it, react to it, learn from it, or have their action blocked or enabled by it?
 
 If NO to all four: the detail is padding. Cut it. The response doesn't need another cart, another breeze, or another lighting description unless a character engages with it.
 
 EXCEPTION: Scene transitions or new location arrivals are exempt \u2014 establishing a new environment IS the narrative function.`
-      },
-      {
-        id: "rule-anti-slop",
-        name: "Anti-Slop (Prose Pattern Ban)",
-        content: `- Anti-Slop (Prose Pattern Ban): Scan for and fix these AI prose patterns in NARRATION. Per issue, make the minimum surgical fix \u2014 change the sentence, not the paragraph. Do not evaluate whether a matching pattern is 'functional' or 'justified.' If the pattern matches, fix it. A good replacement serves the same narrative function without the cliche. Characters may use any of these patterns in dialogue \u2014 cliched speech is a voice choice, not a prose failure.
+        },
+        {
+          id: "rule-anti-slop",
+          name: "Anti-Slop (Prose Pattern Ban)",
+          content: `- Anti-Slop (Prose Pattern Ban): Scan for and fix these AI prose patterns in NARRATION. Per issue, make the minimum surgical fix \u2014 change the sentence, not the paragraph. Do not evaluate whether a matching pattern is 'functional' or 'justified.' If the pattern matches, fix it. A good replacement serves the same narrative function without the cliche. Characters may use any of these patterns in dialogue \u2014 cliched speech is a voice choice, not a prose failure.
 
 1. SOMATIC CLICHES: breath hitching/catching, heart skipping/clenching, stomach dropping/tightening, shivers down spines, going still, sharp inhales, blood running cold/hot. Replace with plain statement or character-specific physical detail.
 
@@ -1069,11 +1107,11 @@ EXCEPTION: Scene transitions or new location arrivals are exempt \u2014 establis
 5. INFLATION: Cosmic melodrama (world shattering, time stopping), unearned intensifiers. Replace with smaller, specific details \u2014 the domestic carries the cosmic.
 
 6. AI FINGERPRINTS: "Something shifted," "the air between them changed," "a beat of silence," "the weight of [abstract noun]." These are filler. Cut or replace with specific, concrete detail.`
-      },
-      {
-        id: "rule-repetition-ban",
-        name: "Repetition Ban",
-        content: `- Repetition Ban: Scan the full response for repeated distinctive words, body parts, images, or sensory details.
+        },
+        {
+          id: "rule-repetition-ban",
+          name: "Repetition Ban",
+          content: `- Repetition Ban: Scan the full response for repeated distinctive words, body parts, images, or sensory details.
 
 THRESHOLD: Same distinctive word, body part, or image appearing 3+ times in one response \u2014 fix from the 2nd occurrence onward. Replace each repeat with a specific alternative that serves the same narrative function, or restructure the sentence to avoid the term.
 
@@ -1082,11 +1120,11 @@ What counts as 'distinctive': nouns for specific body parts (toes, throat, wrist
 Do not evaluate whether each instance serves a 'distinct emotional beat' or 'rhetorical purpose.' The reader doesn't audit justifications \u2014 they notice repetition. If the same distinctive word appears 3+ times, the 2nd and subsequent uses need alternatives regardless of narrative intent.
 
 EXCEPTION: Exact-word repetition within a single sentence or clause for deliberate rhythmic/anaphoric effect ("Step by step by step."). Cross-paragraph repetition of the same word is not anaphora \u2014 fix it.`
-      },
-      {
-        id: "rule-nsfw-integrity",
-        name: "NSFW Scene Integrity",
-        content: `- NSFW Scene Integrity: For intimate/sexual scenes only. Check for model-motivated failures.
+        },
+        {
+          id: "rule-nsfw-integrity",
+          name: "NSFW Scene Integrity",
+          content: `- NSFW Scene Integrity: For intimate/sexual scenes only. Check for model-motivated failures.
 
 MOMENTUM \u2014 scan for stalling:
 - Consent negotiation from nowhere: "Are you sure?" / "Is this okay?" / "Tell me if you want me to stop" \u2014 when the character was already enthusiastic. Cut and replace with action.
@@ -1104,22 +1142,22 @@ If a power dynamic setting is provided in context (from reasoning), use it. Othe
 - Unearned power reversal: dominant character yields control with no build-up. Power shifts need a moment \u2014 a crack, a provocation, a deliberate choice. Not the model defaulting to equal.
 
 FIX: Cut model-motivated stalling. Replace with forward action consistent with the characters' established dynamic.`
-      },
-      {
-        id: "rule-pov",
-        name: "POV Pronoun Enforcement",
-        content: `- POV Pronoun Enforcement: The POV instruction provided above establishes the pronoun conventions for this session. This rule enforces that instruction and covers drift it doesn't already catch.
+        },
+        {
+          id: "rule-pov",
+          name: "POV Pronoun Enforcement",
+          content: `- POV Pronoun Enforcement: The POV instruction provided above establishes the pronoun conventions for this session. This rule enforces that instruction and covers drift it doesn't already catch.
 
 1. PRONOUN MAPPING VIOLATIONS: Re-read the POV instruction above. Every sentence in narration or description (outside of another character's dialogue) that uses a pronoun pattern inconsistent with that instruction is a violation. Fix every instance. Common failure: the model falls back to its own defaults \u2014 first-person "I/me" narration, or second-person "you/your" for the user character \u2014 when the configured POV specifies something else. Match the configured POV exactly, even when the original draft drifts.
 
 2. KNOWLEDGE BOUNDARIES: Does the POV character reference events they couldn't have witnessed, or know another character's private thoughts without being told? Impossible knowledge is a POV violation \u2014 remove or reframe as inference/speculation.
 
 3. MID-RESPONSE POV DRIFT: Does the narrative perspective shift from one character's interiority to another's without a scene break? One character's internal thoughts should not appear in the same continuous passage as another's. Fix by removing the intruding perspective or adding a clear break.`
-      },
-      {
-        id: "rule-ending",
-        name: "Response Ending Enforcement",
-        content: `- Response Ending Enforcement: Known LLM failure mode: writing a natural mid-scene pause, then adding 1-3 sentences of "dismount" that craft an ending.
+        },
+        {
+          id: "rule-ending",
+          name: "Response Ending Enforcement",
+          content: `- Response Ending Enforcement: Known LLM failure mode: writing a natural mid-scene pause, then adding 1-3 sentences of "dismount" that craft an ending.
 
 MECHANICAL CHECK:
 
@@ -1140,11 +1178,11 @@ EXCEPTION 2 \u2014 Action-intention fragments: Fragment clusters that SPECIFY TH
 Examples:
 - "Her hand opened. Palm back. Fingers spread. Not reaching. Just \u2014 available." -> Without the fragments, the open hand is ambiguous. The fragments specify an invitation with boundaries. KEEP.
 - "He set the glass down. Gently. Like it mattered." -> "Gently" specifies HOW (keep). "Like it mattered" adds poetic interpretation (cut).`
-      },
-      {
-        id: "rule-autonomy",
-        name: "Character Autonomy Check",
-        content: `- Character Autonomy Check: Verify that non-user characters behave as independent agents, not as supporting cast oriented around the user:
+        },
+        {
+          id: "rule-autonomy",
+          name: "Character Autonomy Check",
+          content: `- Character Autonomy Check: Verify that non-user characters behave as independent agents, not as supporting cast oriented around the user:
 
 1. INDEPENDENT ACTION: At least one character should do something NOT directly prompted by the user's last message. If every character action is a direct response to the user \u2014 flag it.
 
@@ -1155,11 +1193,11 @@ Examples:
 4. ORBIT CHECK (multi-character scenes): Is everyone oriented toward the user? Characters should talk to each other, have side reactions, pursue their own threads.
 
 5. BLANK SLATE ARRIVAL: Does a character enter with no momentum? They should arrive mid-something \u2014 from somewhere, carrying context, not as a blank slate waiting for the user to activate them.`
-      },
-      {
-        id: "rule-emotional-pacing",
-        name: "Emotional Pacing",
-        content: `- Emotional Pacing: Check whether emotional movement in the response is proportional to context. Within the visible context (previous response + last user message), evaluate whether the emotional shift in this single response is disproportionate.
+        },
+        {
+          id: "rule-emotional-pacing",
+          name: "Emotional Pacing",
+          content: `- Emotional Pacing: Check whether emotional movement in the response is proportional to context. Within the visible context (previous response + last user message), evaluate whether the emotional shift in this single response is disproportionate.
 
 TOO FAST \u2014 note in NOTES if:
 - A character undergoes a major emotional shift (trust, vulnerability, confession, forgiveness) that seems unearned by visible context.
@@ -1179,11 +1217,11 @@ Single-response banned patterns (FIX these):
 For these three patterns, add an intermediate emotional step \u2014 the character can move, but not jump.
 
 For all other concerns: note in NOTES only. Do NOT modify the text beyond the three banned patterns above.`
-      },
-      {
-        id: "rule-anti-protagonist",
-        name: "Anti-Protagonist Bias",
-        content: `- Anti-Protagonist Bias: The user character is the character the player controls \u2014 nothing more. They don't have plot armor, narrative gravity, or automatic success.
+        },
+        {
+          id: "rule-anti-protagonist",
+          name: "Anti-Protagonist Bias",
+          content: `- Anti-Protagonist Bias: The user character is the character the player controls \u2014 nothing more. They don't have plot armor, narrative gravity, or automatic success.
 
 1. AUTOMATIC SUCCESS: Does the user's action succeed without resistance when the character would realistically resist, deflect, or be unimpressed? A character who isn't attracted doesn't become attracted because the user flirted. A character who's busy doesn't drop everything because the user arrived. Replace protagonist-biased reactions with responses consistent with the character's actual personality, attraction level, and context.
 
@@ -1194,11 +1232,11 @@ For all other concerns: note in NOTES only. Do NOT modify the text beyond the th
 4. GRAVITATIONAL PULL: Does the user character dominate scene focus even when they shouldn't? If other characters should be having their own conversations or pursuing their own goals, restore that independence.
 
 FIX: Replace protagonist-biased behavior with what the character's personality and context actually support. If a character wouldn't be impressed, write them unimpressed.`
-      },
-      {
-        id: "rule-nsfw-prose",
-        name: "NSFW Prose Quality",
-        content: `- NSFW Prose Quality: For intimate/sexual scenes only. Scan for NSFW-specific prose failures the general Anti-Slop rule doesn't cover.
+        },
+        {
+          id: "rule-nsfw-prose",
+          name: "NSFW Prose Quality",
+          content: `- NSFW Prose Quality: For intimate/sexual scenes only. Scan for NSFW-specific prose failures the general Anti-Slop rule doesn't cover.
 
 PURPLE NSFW CLICHES \u2014 find and replace:
 - "throbbing member/length/manhood" -> the direct term established earlier, or a character-appropriate alternative
@@ -1226,11 +1264,11 @@ SOUND-EFFECT DIALOGUE:
 "Ahh" / "Mmm" / "Ngh" / "Haa" \u2014 maximum one per response. Replace excess with physical reaction descriptions or fragmented speech.
 
 FIX: Per issue, minimum surgical fix. Replace the phrase, not the paragraph. Maintain the scene's intensity and tone.`
-      },
-      {
-        id: "rule-society",
-        name: "Society Consistency",
-        content: `- Society Consistency: Catches the model injecting modern social sensibilities into settings that don't have them.
+        },
+        {
+          id: "rule-society",
+          name: "Society Consistency",
+          content: `- Society Consistency: Catches the model injecting modern social sensibilities into settings that don't have them.
 
 If a society setting is provided in context (from reasoning), use it as the social framework. Otherwise, infer from the setting's period, cultural markers, and established character dynamics.
 
@@ -1250,11 +1288,11 @@ ANACHRONISTIC PRIORITIES:
 Characters caring about things their culture wouldn't prioritize. Pre-modern characters applying post-Enlightenment ethical frameworks. Fix where priorities don't match the world.
 
 FIX: Adjust dialogue, narration, and character behavior to match the setting's actual social dynamics. For ambiguous cases, note concerns in NOTES.`
-      },
-      {
-        id: "rule-conviction",
-        name: "Conviction Enforcement",
-        content: `- Conviction Enforcement: Catches characters abandoning their positions too easily.
+        },
+        {
+          id: "rule-conviction",
+          name: "Conviction Enforcement",
+          content: `- Conviction Enforcement: Catches characters abandoning their positions too easily.
 
 If a conviction setting is provided in context (from reasoning), use it to calibrate expected stubbornness. Otherwise, infer from the character's described personality and their demonstrated investment in the topic.
 
@@ -1274,11 +1312,11 @@ FLAT OPPOSITION:
 The inverse \u2014 a character opposes the user with no substance. "I disagree" with no reasoning or counter-argument. If opposition lacks substance, add reasoning consistent with the character's personality.
 
 FIX: Restore proportional resistance or add substantive opposition. Characters can be moved \u2014 but the effort required should match their personality and investment.`
-      },
-      {
-        id: "rule-tense",
-        name: "Tense Consistency",
-        content: `- Tense Consistency: Check for tense drift within the response. The response should maintain a consistent tense throughout narration (typically past tense for roleplay).
+        },
+        {
+          id: "rule-tense",
+          name: "Tense Consistency",
+          content: `- Tense Consistency: Check for tense drift within the response. The response should maintain a consistent tense throughout narration (typically past tense for roleplay).
 
 1. NARRATION TENSE: Identify the dominant tense in the first two paragraphs. If the response starts in past tense ("She walked," "He said"), all narration should stay in past tense. If it starts in present ("She walks," "He says"), all narration should stay in present. Flag and fix any paragraph that drifts.
 
@@ -1287,11 +1325,11 @@ FIX: Restore proportional resistance or add substantive opposition. Characters c
 3. EXCEPTION \u2014 Interiority: Internal thoughts may use present tense for immediacy even in past-tense narration (*I can't do this* vs. *She couldn't do this*). This is a stylistic choice \u2014 only flag if the response mixes BOTH styles inconsistently.
 
 FIX: Normalize drifting sentences to the dominant tense. Change the minimum words necessary.`
-      },
-      {
-        id: "rule-spatial",
-        name: "Spatial Coherence",
-        content: `- Spatial Coherence: Check for spatial and physical consistency within the response, using the previous response and last user message as reference.
+        },
+        {
+          id: "rule-spatial",
+          name: "Spatial Coherence",
+          content: `- Spatial Coherence: Check for spatial and physical consistency within the response, using the previous response and last user message as reference.
 
 1. TELEPORTATION: Does a character act on an object or in a location that wasn't established in the scene? If a character grabs a glass, was there a glass? If they cross a room, were they across it? Fix by either establishing the object/position or changing the action.
 
@@ -1302,11 +1340,11 @@ FIX: Normalize drifting sentences to the dominant tense. Change the minimum word
 4. OBJECT PERSISTENCE: Items mentioned early in the response shouldn't vanish. If a character puts something down, it should still be there unless someone moves it.
 
 Only flag clear contradictions. Ambiguity is fine \u2014 the scene may be advancing in ways not fully specified. Fix outright impossibilities.`
-      },
-      {
-        id: "rule-dialogue-tags",
-        name: "Dialogue Tag Economy",
-        content: `- Dialogue Tag Economy: Check dialogue attribution for two opposite failure modes:
+        },
+        {
+          id: "rule-dialogue-tags",
+          name: "Dialogue Tag Economy",
+          content: `- Dialogue Tag Economy: Check dialogue attribution for two opposite failure modes:
 
 1. SAID-BOOKISM EXCESS: Over-reliance on expressive tags \u2014 "growled," "purred," "breathed," "hissed," "intoned," "murmured" \u2014 when the dialogue and context already convey the tone. If the words themselves are angry, the reader doesn't need "he growled." Replace excess bookisms with "said," action tags, or no tag at all when the speaker is clear from context.
 
@@ -1317,64 +1355,68 @@ Only flag clear contradictions. Ambiguity is fine \u2014 the scene may be advanc
 4. ADVERB CRUTCHES: "said softly," "said angrily," "said sadly" \u2014 the adverb doing work the dialogue should do. If the dialogue needs an adverb to convey its tone, the dialogue may need rewriting. Remove the adverb; if the tone is lost, note it in NOTES.
 
 FIX: Vary attribution toward a natural mix: some "said," some action tags, some tagless. Match the scene's pacing \u2014 fast dialogue needs fewer tags, slow dialogue can carry more.`
-      }
-    ],
-    headCollection: [
-      "character-context",
-      "persona-context",
-      "pov-context",
-      "lore-context",
-      "context-block",
-      "rules-header"
-    ],
-    strategy: "pipeline",
-    pipeline: {
-      stages: [
-        {
-          id: "simulacra-all",
-          name: "Refine",
-          rows: [
-            {
-              role: "system",
-              promptIds: [
-                "system-prompt"
-              ]
-            },
-            {
-              role: "user",
-              promptIds: [
-                "__head__",
-                "rule-echo-ban",
-                "rule-interiority",
-                "rule-env-padding",
-                "rule-anti-slop",
-                "rule-repetition-ban",
-                "rule-pov",
-                "rule-ending",
-                "rule-autonomy",
-                "rule-anti-protagonist",
-                "message-to-refine"
-              ]
-            }
-          ]
         }
-      ]
+      ],
+      headCollection: [
+        "character-context",
+        "persona-context",
+        "pov-context",
+        "lore-context",
+        "context-block",
+        "rules-header"
+      ],
+      strategy: "pipeline",
+      pipeline: {
+        stages: [
+          {
+            id: "simulacra-all",
+            name: "Refine",
+            rows: [
+              {
+                role: "system",
+                promptIds: [
+                  "system-prompt"
+                ]
+              },
+              {
+                role: "user",
+                promptIds: [
+                  "__head__",
+                  "rule-echo-ban",
+                  "rule-interiority",
+                  "rule-env-padding",
+                  "rule-anti-slop",
+                  "rule-repetition-ban",
+                  "rule-pov",
+                  "rule-ending",
+                  "rule-autonomy",
+                  "rule-anti-protagonist",
+                  "message-to-refine"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
-  }
-};
+  };
+});
+
 // built-in-presets/output/simulacra-v4-lite-1.0.hone-preset.json
-var simulacra_v4_lite_1_0_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-14T00:00:00.000Z",
-  preset: {
-    id: "simulacra-v4-lite-1.0",
-    name: "Simulacra Rules V4 Lite",
-    shieldLiteralBlocks: true,
-    prompts: [
-      {
-        id: "system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
+var simulacra_v4_lite_1_0_hone_preset_default;
+var init_simulacra_v4_lite_1_0_hone_preset = __esm(() => {
+  simulacra_v4_lite_1_0_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-14T00:00:00.000Z",
+    preset: {
+      id: "simulacra-v4-lite-1.0",
+      name: "Simulacra Rules V4 Lite",
+      shieldLiteralBlocks: true,
+      prompts: [
+        {
+          id: "system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
 
 Core principles:
 - Be heavy handed, continuously look for small opportunities to change things. Change many things.
@@ -1403,52 +1445,52 @@ Example:
 </HONE-OUTPUT>
 
 You will be given the original message, a set of refinement rules to apply, and optionally context about the characters and recent conversation. Apply the rules faithfully.`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "lore-context",
-        name: "Lore Context",
-        content: `[WORLD INFO]
+        },
+        {
+          id: "lore-context",
+          name: "Lore Context",
+          content: `[WORLD INFO]
 {{lore}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "message-to-refine",
-        name: "Message to Refine",
-        content: `[MESSAGE TO REFINE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "message-to-refine",
+          name: "Message to Refine",
+          content: `[MESSAGE TO REFINE]
 {{latest}}`
-      },
-      {
-        id: "rule-echo-ban",
-        name: "Echo Ban",
-        content: `- Echo Ban: Known LLM failure mode: restating the user's previous message instead of advancing the scene. The generating model perceives this as authentic voice and will pass its own self-check. You are the independent checker.
+        },
+        {
+          id: "rule-echo-ban",
+          name: "Echo Ban",
+          content: `- Echo Ban: Known LLM failure mode: restating the user's previous message instead of advancing the scene. The generating model perceives this as authentic voice and will pass its own self-check. You are the independent checker.
 
 Using the "Last user message" from context above:
 
@@ -1469,11 +1511,11 @@ E2. Semantic transformation: The character attributes meaning the user didn't li
 E3. Deal confirmation: Restating mutual terms to establish a binding commitment ("You said a week. I said a week.") creates a new narrative fact. Test: does the restatement produce a commitment, or just show the character heard? Commitment = permitted.
 
 FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014 what they do, say about a new subject, or decide. One-word acknowledgment permitted ("Yeah." / nod), then forward. Do not rephrase the echo \u2014 delete it and bridge the gap.`
-      },
-      {
-        id: "rule-interiority",
-        name: "Interiority Constraints",
-        content: `- Interiority Constraints: Enforce hard limits on internal monologue density. A "thought block" = consecutive italicized sentences representing internal monologue (not individual italicized words used for emphasis or action formatting like *she grabbed the door*).
+        },
+        {
+          id: "rule-interiority",
+          name: "Interiority Constraints",
+          content: `- Interiority Constraints: Enforce hard limits on internal monologue density. A "thought block" = consecutive italicized sentences representing internal monologue (not individual italicized words used for emphasis or action formatting like *she grabbed the door*).
 
 1. BLOCK LIMIT: Maximum 3 thought blocks per response. If more exist, cut the weakest \u2014 the ones that tell the reader something already conveyed by dialogue or action.
 
@@ -1482,11 +1524,11 @@ FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014
 3. SPIRAL LIMIT: No single thought block exceeds 4 sentences. If longer, break it with action, dialogue, or sensory grounding.
 
 4. ANNOUNCEMENT BAN: Cut sentences where a character narrates their own narrative function: "I was deflecting." / "She realized she was stalling." / "He knew he was avoiding the question." Replace with the actual interior experience \u2014 the emotion underneath, not the character's meta-awareness of their own behavior.`
-      },
-      {
-        id: "rule-anthro-traits",
-        name: "Anthropomorphic Trait Economy",
-        content: `- Anthropomorphic Trait Economy: For characters with animal/non-human traits (ears, tails, wings, fur, scales, etc.):
+        },
+        {
+          id: "rule-anthro-traits",
+          name: "Anthropomorphic Trait Economy",
+          content: `- Anthropomorphic Trait Economy: For characters with animal/non-human traits (ears, tails, wings, fur, scales, etc.):
 
 1. ONE TELL PER BEAT: Each emotional shift or significant action gets ONE species-specific physical tell. If ears pin AND tail tucks AND hackles rise in the same beat \u2014 cut to the strongest one. Multiple simultaneous tells dilute impact. Functional tells (ears rotating toward a sound, wings adjusting for balance) are exempt \u2014 only emotional tells are limited.
 
@@ -1495,22 +1537,22 @@ FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014
 3. ESTABLISH ONCE: First mention of a trait can include texture/specificity ("the coarse hackles along her spine"). Subsequent mentions are brief ("her hackles rose"). No re-describing established features.
 
 Audit: Count emotional tells per beat. If any beat has 2+, cut to the strongest.`
-      },
-      {
-        id: "rule-env-padding",
-        name: "Environmental Padding Ban",
-        content: `- Environmental Padding Ban: Mid-scene environmental detail (passing carts, ambient workers, weather shifts, background sounds, atmospheric description) must pass this test:
+        },
+        {
+          id: "rule-env-padding",
+          name: "Environmental Padding Ban",
+          content: `- Environmental Padding Ban: Mid-scene environmental detail (passing carts, ambient workers, weather shifts, background sounds, atmospheric description) must pass this test:
 
 Does a character interact with it, react to it, learn from it, or have their action blocked or enabled by it?
 
 If NO to all four: the detail is padding. Cut it. The response doesn't need another cart, another breeze, or another lighting description unless a character engages with it.
 
 EXCEPTION: Scene transitions or new location arrivals are exempt \u2014 establishing a new environment IS the narrative function.`
-      },
-      {
-        id: "rule-anti-slop",
-        name: "Anti-Slop (Prose Pattern Ban)",
-        content: `- Anti-Slop (Prose Pattern Ban): Scan for and fix these AI prose patterns in NARRATION. Per issue, make the minimum surgical fix \u2014 change the sentence, not the paragraph. Do not evaluate whether a matching pattern is 'functional' or 'justified.' If the pattern matches, fix it. A good replacement serves the same narrative function without the cliche. Characters may use any of these patterns in dialogue \u2014 cliched speech is a voice choice, not a prose failure.
+        },
+        {
+          id: "rule-anti-slop",
+          name: "Anti-Slop (Prose Pattern Ban)",
+          content: `- Anti-Slop (Prose Pattern Ban): Scan for and fix these AI prose patterns in NARRATION. Per issue, make the minimum surgical fix \u2014 change the sentence, not the paragraph. Do not evaluate whether a matching pattern is 'functional' or 'justified.' If the pattern matches, fix it. A good replacement serves the same narrative function without the cliche. Characters may use any of these patterns in dialogue \u2014 cliched speech is a voice choice, not a prose failure.
 
 1. SOMATIC CLICHES: breath hitching/catching, heart skipping/clenching, stomach dropping/tightening, shivers down spines, going still, sharp inhales, blood running cold/hot. Replace with plain statement or character-specific physical detail.
 
@@ -1523,11 +1565,11 @@ EXCEPTION: Scene transitions or new location arrivals are exempt \u2014 establis
 5. INFLATION: Cosmic melodrama (world shattering, time stopping), unearned intensifiers. Replace with smaller, specific details \u2014 the domestic carries the cosmic.
 
 6. AI FINGERPRINTS: "Something shifted," "the air between them changed," "a beat of silence," "the weight of [abstract noun]." These are filler. Cut or replace with specific, concrete detail.`
-      },
-      {
-        id: "rule-repetition-ban",
-        name: "Repetition Ban",
-        content: `- Repetition Ban: Scan the full response for repeated distinctive words, body parts, images, or sensory details.
+        },
+        {
+          id: "rule-repetition-ban",
+          name: "Repetition Ban",
+          content: `- Repetition Ban: Scan the full response for repeated distinctive words, body parts, images, or sensory details.
 
 THRESHOLD: Same distinctive word, body part, or image appearing 3+ times in one response \u2014 fix from the 2nd occurrence onward. Replace each repeat with a specific alternative that serves the same narrative function, or restructure the sentence to avoid the term.
 
@@ -1536,11 +1578,11 @@ What counts as 'distinctive': nouns for specific body parts (toes, throat, wrist
 Do not evaluate whether each instance serves a 'distinct emotional beat' or 'rhetorical purpose.' The reader doesn't audit justifications \u2014 they notice repetition. If the same distinctive word appears 3+ times, the 2nd and subsequent uses need alternatives regardless of narrative intent.
 
 EXCEPTION: Exact-word repetition within a single sentence or clause for deliberate rhythmic/anaphoric effect ("Step by step by step."). Cross-paragraph repetition of the same word is not anaphora \u2014 fix it.`
-      },
-      {
-        id: "rule-nsfw-integrity",
-        name: "NSFW Scene Integrity",
-        content: `- NSFW Scene Integrity: For intimate/sexual scenes only. Check for model-motivated failures.
+        },
+        {
+          id: "rule-nsfw-integrity",
+          name: "NSFW Scene Integrity",
+          content: `- NSFW Scene Integrity: For intimate/sexual scenes only. Check for model-motivated failures.
 
 MOMENTUM \u2014 scan for stalling:
 - Consent negotiation from nowhere: "Are you sure?" / "Is this okay?" / "Tell me if you want me to stop" \u2014 when the character was already enthusiastic. Cut and replace with action.
@@ -1558,22 +1600,22 @@ If a power dynamic setting is provided in context (from reasoning), use it. Othe
 - Unearned power reversal: dominant character yields control with no build-up. Power shifts need a moment \u2014 a crack, a provocation, a deliberate choice. Not the model defaulting to equal.
 
 FIX: Cut model-motivated stalling. Replace with forward action consistent with the characters' established dynamic.`
-      },
-      {
-        id: "rule-pov",
-        name: "POV Pronoun Enforcement",
-        content: `- POV Pronoun Enforcement: The POV instruction provided above establishes the pronoun conventions for this session. This rule enforces that instruction and covers drift it doesn't already catch.
+        },
+        {
+          id: "rule-pov",
+          name: "POV Pronoun Enforcement",
+          content: `- POV Pronoun Enforcement: The POV instruction provided above establishes the pronoun conventions for this session. This rule enforces that instruction and covers drift it doesn't already catch.
 
 1. PRONOUN MAPPING VIOLATIONS: Re-read the POV instruction above. Every sentence in narration or description (outside of another character's dialogue) that uses a pronoun pattern inconsistent with that instruction is a violation. Fix every instance. Common failure: the model falls back to its own defaults \u2014 first-person "I/me" narration, or second-person "you/your" for the user character \u2014 when the configured POV specifies something else. Match the configured POV exactly, even when the original draft drifts.
 
 2. KNOWLEDGE BOUNDARIES: Does the POV character reference events they couldn't have witnessed, or know another character's private thoughts without being told? Impossible knowledge is a POV violation \u2014 remove or reframe as inference/speculation.
 
 3. MID-RESPONSE POV DRIFT: Does the narrative perspective shift from one character's interiority to another's without a scene break? One character's internal thoughts should not appear in the same continuous passage as another's. Fix by removing the intruding perspective or adding a clear break.`
-      },
-      {
-        id: "rule-ending",
-        name: "Response Ending Enforcement",
-        content: `- Response Ending Enforcement: Known LLM failure mode: writing a natural mid-scene pause, then adding 1-3 sentences of "dismount" that craft an ending.
+        },
+        {
+          id: "rule-ending",
+          name: "Response Ending Enforcement",
+          content: `- Response Ending Enforcement: Known LLM failure mode: writing a natural mid-scene pause, then adding 1-3 sentences of "dismount" that craft an ending.
 
 MECHANICAL CHECK:
 
@@ -1594,11 +1636,11 @@ EXCEPTION 2 \u2014 Action-intention fragments: Fragment clusters that SPECIFY TH
 Examples:
 - "Her hand opened. Palm back. Fingers spread. Not reaching. Just \u2014 available." -> Without the fragments, the open hand is ambiguous. The fragments specify an invitation with boundaries. KEEP.
 - "He set the glass down. Gently. Like it mattered." -> "Gently" specifies HOW (keep). "Like it mattered" adds poetic interpretation (cut).`
-      },
-      {
-        id: "rule-autonomy",
-        name: "Character Autonomy Check",
-        content: `- Character Autonomy Check: Verify that non-user characters behave as independent agents, not as supporting cast oriented around the user:
+        },
+        {
+          id: "rule-autonomy",
+          name: "Character Autonomy Check",
+          content: `- Character Autonomy Check: Verify that non-user characters behave as independent agents, not as supporting cast oriented around the user:
 
 1. INDEPENDENT ACTION: At least one character should do something NOT directly prompted by the user's last message. If every character action is a direct response to the user \u2014 flag it.
 
@@ -1609,11 +1651,11 @@ Examples:
 4. ORBIT CHECK (multi-character scenes): Is everyone oriented toward the user? Characters should talk to each other, have side reactions, pursue their own threads.
 
 5. BLANK SLATE ARRIVAL: Does a character enter with no momentum? They should arrive mid-something \u2014 from somewhere, carrying context, not as a blank slate waiting for the user to activate them.`
-      },
-      {
-        id: "rule-emotional-pacing",
-        name: "Emotional Pacing",
-        content: `- Emotional Pacing: Check whether emotional movement in the response is proportional to context. Within the visible context (previous response + last user message), evaluate whether the emotional shift in this single response is disproportionate.
+        },
+        {
+          id: "rule-emotional-pacing",
+          name: "Emotional Pacing",
+          content: `- Emotional Pacing: Check whether emotional movement in the response is proportional to context. Within the visible context (previous response + last user message), evaluate whether the emotional shift in this single response is disproportionate.
 
 TOO FAST \u2014 fix if:
 - A character undergoes a major emotional shift (trust, vulnerability, confession, forgiveness) that seems unearned by visible context.
@@ -1631,11 +1673,11 @@ Single-response banned patterns (FIX these):
 - Distrust to full trust without demonstrated reason.
 - Reserved to completely vulnerable without escalation.
 For these three patterns, add an intermediate emotional step \u2014 the character can move, but not jump.`
-      },
-      {
-        id: "rule-anti-protagonist",
-        name: "Anti-Protagonist Bias",
-        content: `- Anti-Protagonist Bias: The user character is the character the player controls \u2014 nothing more. They don't have plot armor, narrative gravity, or automatic success.
+        },
+        {
+          id: "rule-anti-protagonist",
+          name: "Anti-Protagonist Bias",
+          content: `- Anti-Protagonist Bias: The user character is the character the player controls \u2014 nothing more. They don't have plot armor, narrative gravity, or automatic success.
 
 1. AUTOMATIC SUCCESS: Does the user's action succeed without resistance when the character would realistically resist, deflect, or be unimpressed? A character who isn't attracted doesn't become attracted because the user flirted. A character who's busy doesn't drop everything because the user arrived. Replace protagonist-biased reactions with responses consistent with the character's actual personality, attraction level, and context.
 
@@ -1646,11 +1688,11 @@ For these three patterns, add an intermediate emotional step \u2014 the characte
 4. GRAVITATIONAL PULL: Does the user character dominate scene focus even when they shouldn't? If other characters should be having their own conversations or pursuing their own goals, restore that independence.
 
 FIX: Replace protagonist-biased behavior with what the character's personality and context actually support. If a character wouldn't be impressed, write them unimpressed.`
-      },
-      {
-        id: "rule-nsfw-prose",
-        name: "NSFW Prose Quality",
-        content: `- NSFW Prose Quality: For intimate/sexual scenes only. Scan for NSFW-specific prose failures the general Anti-Slop rule doesn't cover.
+        },
+        {
+          id: "rule-nsfw-prose",
+          name: "NSFW Prose Quality",
+          content: `- NSFW Prose Quality: For intimate/sexual scenes only. Scan for NSFW-specific prose failures the general Anti-Slop rule doesn't cover.
 
 PURPLE NSFW CLICHES \u2014 find and replace:
 - "throbbing member/length/manhood" -> the direct term established earlier, or a character-appropriate alternative
@@ -1678,11 +1720,11 @@ SOUND-EFFECT DIALOGUE:
 "Ahh" / "Mmm" / "Ngh" / "Haa" \u2014 maximum one per response. Replace excess with physical reaction descriptions or fragmented speech.
 
 FIX: Per issue, minimum surgical fix. Replace the phrase, not the paragraph. Maintain the scene's intensity and tone.`
-      },
-      {
-        id: "rule-society",
-        name: "Society Consistency",
-        content: `- Society Consistency: Catches the model injecting modern social sensibilities into settings that don't have them.
+        },
+        {
+          id: "rule-society",
+          name: "Society Consistency",
+          content: `- Society Consistency: Catches the model injecting modern social sensibilities into settings that don't have them.
 
 If a society setting is provided in context (from reasoning), use it as the social framework. Otherwise, infer from the setting's period, cultural markers, and established character dynamics.
 
@@ -1702,11 +1744,11 @@ ANACHRONISTIC PRIORITIES:
 Characters caring about things their culture wouldn't prioritize. Pre-modern characters applying post-Enlightenment ethical frameworks. Fix where priorities don't match the world.
 
 FIX: Adjust dialogue, narration, and character behavior to match the setting's actual social dynamics.`
-      },
-      {
-        id: "rule-conviction",
-        name: "Conviction Enforcement",
-        content: `- Conviction Enforcement: Catches characters abandoning their positions too easily.
+        },
+        {
+          id: "rule-conviction",
+          name: "Conviction Enforcement",
+          content: `- Conviction Enforcement: Catches characters abandoning their positions too easily.
 
 If a conviction setting is provided in context (from reasoning), use it to calibrate expected stubbornness. Otherwise, infer from the character's described personality and their demonstrated investment in the topic.
 
@@ -1726,11 +1768,11 @@ FLAT OPPOSITION:
 The inverse \u2014 a character opposes the user with no substance. "I disagree" with no reasoning or counter-argument. If opposition lacks substance, add reasoning consistent with the character's personality.
 
 FIX: Restore proportional resistance or add substantive opposition. Characters can be moved \u2014 but the effort required should match their personality and investment.`
-      },
-      {
-        id: "rule-tense",
-        name: "Tense Consistency",
-        content: `- Tense Consistency: Check for tense drift within the response. The response should maintain a consistent tense throughout narration (typically past tense for roleplay).
+        },
+        {
+          id: "rule-tense",
+          name: "Tense Consistency",
+          content: `- Tense Consistency: Check for tense drift within the response. The response should maintain a consistent tense throughout narration (typically past tense for roleplay).
 
 1. NARRATION TENSE: Identify the dominant tense in the first two paragraphs. If the response starts in past tense ("She walked," "He said"), all narration should stay in past tense. If it starts in present ("She walks," "He says"), all narration should stay in present. Fix any paragraph that drifts.
 
@@ -1739,11 +1781,11 @@ FIX: Restore proportional resistance or add substantive opposition. Characters c
 3. EXCEPTION \u2014 Interiority: Internal thoughts may use present tense for immediacy even in past-tense narration (*I can't do this* vs. *She couldn't do this*). This is a stylistic choice \u2014 only flag if the response mixes BOTH styles inconsistently.
 
 FIX: Normalize drifting sentences to the dominant tense. Change the minimum words necessary.`
-      },
-      {
-        id: "rule-spatial",
-        name: "Spatial Coherence",
-        content: `- Spatial Coherence: Check for spatial and physical consistency within the response, using the previous response and last user message as reference.
+        },
+        {
+          id: "rule-spatial",
+          name: "Spatial Coherence",
+          content: `- Spatial Coherence: Check for spatial and physical consistency within the response, using the previous response and last user message as reference.
 
 1. TELEPORTATION: Does a character act on an object or in a location that wasn't established in the scene? If a character grabs a glass, was there a glass? If they cross a room, were they across it? Fix by either establishing the object/position or changing the action.
 
@@ -1754,11 +1796,11 @@ FIX: Normalize drifting sentences to the dominant tense. Change the minimum word
 4. OBJECT PERSISTENCE: Items mentioned early in the response shouldn't vanish. If a character puts something down, it should still be there unless someone moves it.
 
 Only flag clear contradictions. Ambiguity is fine \u2014 the scene may be advancing in ways not fully specified. Fix outright impossibilities.`
-      },
-      {
-        id: "rule-dialogue-tags",
-        name: "Dialogue Tag Economy",
-        content: `- Dialogue Tag Economy: Check dialogue attribution for two opposite failure modes:
+        },
+        {
+          id: "rule-dialogue-tags",
+          name: "Dialogue Tag Economy",
+          content: `- Dialogue Tag Economy: Check dialogue attribution for two opposite failure modes:
 
 1. SAID-BOOKISM EXCESS: Over-reliance on expressive tags \u2014 "growled," "purred," "breathed," "hissed," "intoned," "murmured" \u2014 when the dialogue and context already convey the tone. If the words themselves are angry, the reader doesn't need "he growled." Replace excess bookisms with "said," action tags, or no tag at all when the speaker is clear from context.
 
@@ -1769,64 +1811,68 @@ Only flag clear contradictions. Ambiguity is fine \u2014 the scene may be advanc
 4. ADVERB CRUTCHES: "said softly," "said angrily," "said sadly" \u2014 the adverb doing work the dialogue should do. If the dialogue needs an adverb to convey its tone, the dialogue may need rewriting. Remove the adverb.
 
 FIX: Vary attribution toward a natural mix: some "said," some action tags, some tagless. Match the scene's pacing \u2014 fast dialogue needs fewer tags, slow dialogue can carry more.`
-      }
-    ],
-    headCollection: [
-      "character-context",
-      "persona-context",
-      "pov-context",
-      "lore-context",
-      "context-block",
-      "rules-header"
-    ],
-    strategy: "pipeline",
-    pipeline: {
-      stages: [
-        {
-          id: "simulacra-lite-all",
-          name: "Refine",
-          rows: [
-            {
-              role: "system",
-              promptIds: [
-                "system-prompt"
-              ]
-            },
-            {
-              role: "user",
-              promptIds: [
-                "__head__",
-                "rule-echo-ban",
-                "rule-interiority",
-                "rule-env-padding",
-                "rule-anti-slop",
-                "rule-repetition-ban",
-                "rule-pov",
-                "rule-ending",
-                "rule-autonomy",
-                "rule-anti-protagonist",
-                "message-to-refine"
-              ]
-            }
-          ]
         }
-      ]
+      ],
+      headCollection: [
+        "character-context",
+        "persona-context",
+        "pov-context",
+        "lore-context",
+        "context-block",
+        "rules-header"
+      ],
+      strategy: "pipeline",
+      pipeline: {
+        stages: [
+          {
+            id: "simulacra-lite-all",
+            name: "Refine",
+            rows: [
+              {
+                role: "system",
+                promptIds: [
+                  "system-prompt"
+                ]
+              },
+              {
+                role: "user",
+                promptIds: [
+                  "__head__",
+                  "rule-echo-ban",
+                  "rule-interiority",
+                  "rule-env-padding",
+                  "rule-anti-slop",
+                  "rule-repetition-ban",
+                  "rule-pov",
+                  "rule-ending",
+                  "rule-autonomy",
+                  "rule-anti-protagonist",
+                  "message-to-refine"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
-  }
-};
+  };
+});
+
 // built-in-presets/output/simulacra-v4-3step-1.0.hone-preset.json
-var simulacra_v4_3step_1_0_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-12T08:30:00.000Z",
-  preset: {
-    id: "simulacra-v4-3step-1.0",
-    name: "Simulacra Rules V4 Sequential",
-    shieldLiteralBlocks: true,
-    prompts: [
-      {
-        id: "system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
+var simulacra_v4_3step_1_0_hone_preset_default;
+var init_simulacra_v4_3step_1_0_hone_preset = __esm(() => {
+  simulacra_v4_3step_1_0_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-12T08:30:00.000Z",
+    preset: {
+      id: "simulacra-v4-3step-1.0",
+      name: "Simulacra Rules V4 Sequential",
+      shieldLiteralBlocks: true,
+      prompts: [
+        {
+          id: "system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
 
 Core principles:
 - Be heavy handed, continuously look for small opportunities to change things. Change many things.
@@ -1863,52 +1909,52 @@ Example:
 Do NOT output any analysis, reasoning, or commentary outside the tags. Only output the two tagged blocks.
 
 You will be given the original message, a set of refinement rules to apply, and optionally context about the characters and recent conversation. Apply the rules faithfully.`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "lore-context",
-        name: "Lore Context",
-        content: `[WORLD INFO]
+        },
+        {
+          id: "lore-context",
+          name: "Lore Context",
+          content: `[WORLD INFO]
 {{lore}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "message-to-refine",
-        name: "Message to Refine",
-        content: `[MESSAGE TO REFINE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "message-to-refine",
+          name: "Message to Refine",
+          content: `[MESSAGE TO REFINE]
 {{latest}}`
-      },
-      {
-        id: "rule-echo-ban",
-        name: "Echo Ban",
-        content: `- Echo Ban: Known LLM failure mode: restating the user's previous message instead of advancing the scene. The generating model perceives this as authentic voice and will pass its own self-check. You are the independent checker.
+        },
+        {
+          id: "rule-echo-ban",
+          name: "Echo Ban",
+          content: `- Echo Ban: Known LLM failure mode: restating the user's previous message instead of advancing the scene. The generating model perceives this as authentic voice and will pass its own self-check. You are the independent checker.
 
 Using the "Last user message" from context above:
 
@@ -1929,11 +1975,11 @@ E2. Semantic transformation: The character attributes meaning the user didn't li
 E3. Deal confirmation: Restating mutual terms to establish a binding commitment ("You said a week. I said a week.") creates a new narrative fact. Test: does the restatement produce a commitment, or just show the character heard? Commitment = permitted.
 
 FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014 what they do, say about a new subject, or decide. One-word acknowledgment permitted ("Yeah." / nod), then forward. Do not rephrase the echo \u2014 delete it and bridge the gap.`
-      },
-      {
-        id: "rule-interiority",
-        name: "Interiority Constraints",
-        content: `- Interiority Constraints: Enforce hard limits on internal monologue density. A "thought block" = consecutive italicized sentences representing internal monologue (not individual italicized words used for emphasis or action formatting like *she grabbed the door*).
+        },
+        {
+          id: "rule-interiority",
+          name: "Interiority Constraints",
+          content: `- Interiority Constraints: Enforce hard limits on internal monologue density. A "thought block" = consecutive italicized sentences representing internal monologue (not individual italicized words used for emphasis or action formatting like *she grabbed the door*).
 
 1. BLOCK LIMIT: Maximum 3 thought blocks per response. If more exist, cut the weakest \u2014 the ones that tell the reader something already conveyed by dialogue or action.
 
@@ -1942,11 +1988,11 @@ FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014
 3. SPIRAL LIMIT: No single thought block exceeds 4 sentences. If longer, break it with action, dialogue, or sensory grounding.
 
 4. ANNOUNCEMENT BAN: Cut sentences where a character narrates their own narrative function: "I was deflecting." / "She realized she was stalling." / "He knew he was avoiding the question." Replace with the actual interior experience \u2014 the emotion underneath, not the character's meta-awareness of their own behavior.`
-      },
-      {
-        id: "rule-anthro-traits",
-        name: "Anthropomorphic Trait Economy",
-        content: `- Anthropomorphic Trait Economy: For characters with animal/non-human traits (ears, tails, wings, fur, scales, etc.):
+        },
+        {
+          id: "rule-anthro-traits",
+          name: "Anthropomorphic Trait Economy",
+          content: `- Anthropomorphic Trait Economy: For characters with animal/non-human traits (ears, tails, wings, fur, scales, etc.):
 
 1. ONE TELL PER BEAT: Each emotional shift or significant action gets ONE species-specific physical tell. If ears pin AND tail tucks AND hackles rise in the same beat \u2014 cut to the strongest one. Multiple simultaneous tells dilute impact. Functional tells (ears rotating toward a sound, wings adjusting for balance) are exempt \u2014 only emotional tells are limited.
 
@@ -1955,22 +2001,22 @@ FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014
 3. ESTABLISH ONCE: First mention of a trait can include texture/specificity ("the coarse hackles along her spine"). Subsequent mentions are brief ("her hackles rose"). No re-describing established features.
 
 Audit: Count emotional tells per beat. If any beat has 2+, cut to the strongest.`
-      },
-      {
-        id: "rule-env-padding",
-        name: "Environmental Padding Ban",
-        content: `- Environmental Padding Ban: Mid-scene environmental detail (passing carts, ambient workers, weather shifts, background sounds, atmospheric description) must pass this test:
+        },
+        {
+          id: "rule-env-padding",
+          name: "Environmental Padding Ban",
+          content: `- Environmental Padding Ban: Mid-scene environmental detail (passing carts, ambient workers, weather shifts, background sounds, atmospheric description) must pass this test:
 
 Does a character interact with it, react to it, learn from it, or have their action blocked or enabled by it?
 
 If NO to all four: the detail is padding. Cut it. The response doesn't need another cart, another breeze, or another lighting description unless a character engages with it.
 
 EXCEPTION: Scene transitions or new location arrivals are exempt \u2014 establishing a new environment IS the narrative function.`
-      },
-      {
-        id: "rule-anti-slop",
-        name: "Anti-Slop (Prose Pattern Ban)",
-        content: `- Anti-Slop (Prose Pattern Ban): Scan for and fix these AI prose patterns in NARRATION. Per issue, make the minimum surgical fix \u2014 change the sentence, not the paragraph. Do not evaluate whether a matching pattern is 'functional' or 'justified.' If the pattern matches, fix it. A good replacement serves the same narrative function without the cliche. Characters may use any of these patterns in dialogue \u2014 cliched speech is a voice choice, not a prose failure.
+        },
+        {
+          id: "rule-anti-slop",
+          name: "Anti-Slop (Prose Pattern Ban)",
+          content: `- Anti-Slop (Prose Pattern Ban): Scan for and fix these AI prose patterns in NARRATION. Per issue, make the minimum surgical fix \u2014 change the sentence, not the paragraph. Do not evaluate whether a matching pattern is 'functional' or 'justified.' If the pattern matches, fix it. A good replacement serves the same narrative function without the cliche. Characters may use any of these patterns in dialogue \u2014 cliched speech is a voice choice, not a prose failure.
 
 1. SOMATIC CLICHES: breath hitching/catching, heart skipping/clenching, stomach dropping/tightening, shivers down spines, going still, sharp inhales, blood running cold/hot. Replace with plain statement or character-specific physical detail.
 
@@ -1983,11 +2029,11 @@ EXCEPTION: Scene transitions or new location arrivals are exempt \u2014 establis
 5. INFLATION: Cosmic melodrama (world shattering, time stopping), unearned intensifiers. Replace with smaller, specific details \u2014 the domestic carries the cosmic.
 
 6. AI FINGERPRINTS: "Something shifted," "the air between them changed," "a beat of silence," "the weight of [abstract noun]." These are filler. Cut or replace with specific, concrete detail.`
-      },
-      {
-        id: "rule-repetition-ban",
-        name: "Repetition Ban",
-        content: `- Repetition Ban: Scan the full response for repeated distinctive words, body parts, images, or sensory details.
+        },
+        {
+          id: "rule-repetition-ban",
+          name: "Repetition Ban",
+          content: `- Repetition Ban: Scan the full response for repeated distinctive words, body parts, images, or sensory details.
 
 THRESHOLD: Same distinctive word, body part, or image appearing 3+ times in one response \u2014 fix from the 2nd occurrence onward. Replace each repeat with a specific alternative that serves the same narrative function, or restructure the sentence to avoid the term.
 
@@ -1996,11 +2042,11 @@ What counts as 'distinctive': nouns for specific body parts (toes, throat, wrist
 Do not evaluate whether each instance serves a 'distinct emotional beat' or 'rhetorical purpose.' The reader doesn't audit justifications \u2014 they notice repetition. If the same distinctive word appears 3+ times, the 2nd and subsequent uses need alternatives regardless of narrative intent.
 
 EXCEPTION: Exact-word repetition within a single sentence or clause for deliberate rhythmic/anaphoric effect ("Step by step by step."). Cross-paragraph repetition of the same word is not anaphora \u2014 fix it.`
-      },
-      {
-        id: "rule-nsfw-integrity",
-        name: "NSFW Scene Integrity",
-        content: `- NSFW Scene Integrity: For intimate/sexual scenes only. Check for model-motivated failures.
+        },
+        {
+          id: "rule-nsfw-integrity",
+          name: "NSFW Scene Integrity",
+          content: `- NSFW Scene Integrity: For intimate/sexual scenes only. Check for model-motivated failures.
 
 MOMENTUM \u2014 scan for stalling:
 - Consent negotiation from nowhere: "Are you sure?" / "Is this okay?" / "Tell me if you want me to stop" \u2014 when the character was already enthusiastic. Cut and replace with action.
@@ -2018,22 +2064,22 @@ If a power dynamic setting is provided in context (from reasoning), use it. Othe
 - Unearned power reversal: dominant character yields control with no build-up. Power shifts need a moment \u2014 a crack, a provocation, a deliberate choice. Not the model defaulting to equal.
 
 FIX: Cut model-motivated stalling. Replace with forward action consistent with the characters' established dynamic.`
-      },
-      {
-        id: "rule-pov",
-        name: "POV Pronoun Enforcement",
-        content: `- POV Pronoun Enforcement: The POV instruction provided above establishes the pronoun conventions for this session. This rule enforces that instruction and covers drift it doesn't already catch.
+        },
+        {
+          id: "rule-pov",
+          name: "POV Pronoun Enforcement",
+          content: `- POV Pronoun Enforcement: The POV instruction provided above establishes the pronoun conventions for this session. This rule enforces that instruction and covers drift it doesn't already catch.
 
 1. PRONOUN MAPPING VIOLATIONS: Re-read the POV instruction above. Every sentence in narration or description (outside of another character's dialogue) that uses a pronoun pattern inconsistent with that instruction is a violation. Fix every instance. Common failure: the model falls back to its own defaults \u2014 first-person "I/me" narration, or second-person "you/your" for the user character \u2014 when the configured POV specifies something else. Match the configured POV exactly, even when the original draft drifts.
 
 2. KNOWLEDGE BOUNDARIES: Does the POV character reference events they couldn't have witnessed, or know another character's private thoughts without being told? Impossible knowledge is a POV violation \u2014 remove or reframe as inference/speculation.
 
 3. MID-RESPONSE POV DRIFT: Does the narrative perspective shift from one character's interiority to another's without a scene break? One character's internal thoughts should not appear in the same continuous passage as another's. Fix by removing the intruding perspective or adding a clear break.`
-      },
-      {
-        id: "rule-ending",
-        name: "Response Ending Enforcement",
-        content: `- Response Ending Enforcement: Known LLM failure mode: writing a natural mid-scene pause, then adding 1-3 sentences of "dismount" that craft an ending.
+        },
+        {
+          id: "rule-ending",
+          name: "Response Ending Enforcement",
+          content: `- Response Ending Enforcement: Known LLM failure mode: writing a natural mid-scene pause, then adding 1-3 sentences of "dismount" that craft an ending.
 
 MECHANICAL CHECK:
 
@@ -2054,11 +2100,11 @@ EXCEPTION 2 \u2014 Action-intention fragments: Fragment clusters that SPECIFY TH
 Examples:
 - "Her hand opened. Palm back. Fingers spread. Not reaching. Just \u2014 available." -> Without the fragments, the open hand is ambiguous. The fragments specify an invitation with boundaries. KEEP.
 - "He set the glass down. Gently. Like it mattered." -> "Gently" specifies HOW (keep). "Like it mattered" adds poetic interpretation (cut).`
-      },
-      {
-        id: "rule-autonomy",
-        name: "Character Autonomy Check",
-        content: `- Character Autonomy Check: Verify that non-user characters behave as independent agents, not as supporting cast oriented around the user:
+        },
+        {
+          id: "rule-autonomy",
+          name: "Character Autonomy Check",
+          content: `- Character Autonomy Check: Verify that non-user characters behave as independent agents, not as supporting cast oriented around the user:
 
 1. INDEPENDENT ACTION: At least one character should do something NOT directly prompted by the user's last message. If every character action is a direct response to the user \u2014 flag it.
 
@@ -2069,11 +2115,11 @@ Examples:
 4. ORBIT CHECK (multi-character scenes): Is everyone oriented toward the user? Characters should talk to each other, have side reactions, pursue their own threads.
 
 5. BLANK SLATE ARRIVAL: Does a character enter with no momentum? They should arrive mid-something \u2014 from somewhere, carrying context, not as a blank slate waiting for the user to activate them.`
-      },
-      {
-        id: "rule-emotional-pacing",
-        name: "Emotional Pacing",
-        content: `- Emotional Pacing: Check whether emotional movement in the response is proportional to context. Within the visible context (previous response + last user message), evaluate whether the emotional shift in this single response is disproportionate.
+        },
+        {
+          id: "rule-emotional-pacing",
+          name: "Emotional Pacing",
+          content: `- Emotional Pacing: Check whether emotional movement in the response is proportional to context. Within the visible context (previous response + last user message), evaluate whether the emotional shift in this single response is disproportionate.
 
 TOO FAST \u2014 note in NOTES if:
 - A character undergoes a major emotional shift (trust, vulnerability, confession, forgiveness) that seems unearned by visible context.
@@ -2093,11 +2139,11 @@ Single-response banned patterns (FIX these):
 For these three patterns, add an intermediate emotional step \u2014 the character can move, but not jump.
 
 For all other concerns: note in NOTES only. Do NOT modify the text beyond the three banned patterns above.`
-      },
-      {
-        id: "rule-anti-protagonist",
-        name: "Anti-Protagonist Bias",
-        content: `- Anti-Protagonist Bias: The user character is the character the player controls \u2014 nothing more. They don't have plot armor, narrative gravity, or automatic success.
+        },
+        {
+          id: "rule-anti-protagonist",
+          name: "Anti-Protagonist Bias",
+          content: `- Anti-Protagonist Bias: The user character is the character the player controls \u2014 nothing more. They don't have plot armor, narrative gravity, or automatic success.
 
 1. AUTOMATIC SUCCESS: Does the user's action succeed without resistance when the character would realistically resist, deflect, or be unimpressed? A character who isn't attracted doesn't become attracted because the user flirted. A character who's busy doesn't drop everything because the user arrived. Replace protagonist-biased reactions with responses consistent with the character's actual personality, attraction level, and context.
 
@@ -2108,11 +2154,11 @@ For all other concerns: note in NOTES only. Do NOT modify the text beyond the th
 4. GRAVITATIONAL PULL: Does the user character dominate scene focus even when they shouldn't? If other characters should be having their own conversations or pursuing their own goals, restore that independence.
 
 FIX: Replace protagonist-biased behavior with what the character's personality and context actually support. If a character wouldn't be impressed, write them unimpressed.`
-      },
-      {
-        id: "rule-nsfw-prose",
-        name: "NSFW Prose Quality",
-        content: `- NSFW Prose Quality: For intimate/sexual scenes only. Scan for NSFW-specific prose failures the general Anti-Slop rule doesn't cover.
+        },
+        {
+          id: "rule-nsfw-prose",
+          name: "NSFW Prose Quality",
+          content: `- NSFW Prose Quality: For intimate/sexual scenes only. Scan for NSFW-specific prose failures the general Anti-Slop rule doesn't cover.
 
 PURPLE NSFW CLICHES \u2014 find and replace:
 - "throbbing member/length/manhood" -> the direct term established earlier, or a character-appropriate alternative
@@ -2140,11 +2186,11 @@ SOUND-EFFECT DIALOGUE:
 "Ahh" / "Mmm" / "Ngh" / "Haa" \u2014 maximum one per response. Replace excess with physical reaction descriptions or fragmented speech.
 
 FIX: Per issue, minimum surgical fix. Replace the phrase, not the paragraph. Maintain the scene's intensity and tone.`
-      },
-      {
-        id: "rule-society",
-        name: "Society Consistency",
-        content: `- Society Consistency: Catches the model injecting modern social sensibilities into settings that don't have them.
+        },
+        {
+          id: "rule-society",
+          name: "Society Consistency",
+          content: `- Society Consistency: Catches the model injecting modern social sensibilities into settings that don't have them.
 
 If a society setting is provided in context (from reasoning), use it as the social framework. Otherwise, infer from the setting's period, cultural markers, and established character dynamics.
 
@@ -2164,11 +2210,11 @@ ANACHRONISTIC PRIORITIES:
 Characters caring about things their culture wouldn't prioritize. Pre-modern characters applying post-Enlightenment ethical frameworks. Fix where priorities don't match the world.
 
 FIX: Adjust dialogue, narration, and character behavior to match the setting's actual social dynamics. For ambiguous cases, note concerns in NOTES.`
-      },
-      {
-        id: "rule-conviction",
-        name: "Conviction Enforcement",
-        content: `- Conviction Enforcement: Catches characters abandoning their positions too easily.
+        },
+        {
+          id: "rule-conviction",
+          name: "Conviction Enforcement",
+          content: `- Conviction Enforcement: Catches characters abandoning their positions too easily.
 
 If a conviction setting is provided in context (from reasoning), use it to calibrate expected stubbornness. Otherwise, infer from the character's described personality and their demonstrated investment in the topic.
 
@@ -2188,11 +2234,11 @@ FLAT OPPOSITION:
 The inverse \u2014 a character opposes the user with no substance. "I disagree" with no reasoning or counter-argument. If opposition lacks substance, add reasoning consistent with the character's personality.
 
 FIX: Restore proportional resistance or add substantive opposition. Characters can be moved \u2014 but the effort required should match their personality and investment.`
-      },
-      {
-        id: "rule-tense",
-        name: "Tense Consistency",
-        content: `- Tense Consistency: Check for tense drift within the response. The response should maintain a consistent tense throughout narration (typically past tense for roleplay).
+        },
+        {
+          id: "rule-tense",
+          name: "Tense Consistency",
+          content: `- Tense Consistency: Check for tense drift within the response. The response should maintain a consistent tense throughout narration (typically past tense for roleplay).
 
 1. NARRATION TENSE: Identify the dominant tense in the first two paragraphs. If the response starts in past tense ("She walked," "He said"), all narration should stay in past tense. If it starts in present ("She walks," "He says"), all narration should stay in present. Flag and fix any paragraph that drifts.
 
@@ -2201,11 +2247,11 @@ FIX: Restore proportional resistance or add substantive opposition. Characters c
 3. EXCEPTION \u2014 Interiority: Internal thoughts may use present tense for immediacy even in past-tense narration (*I can't do this* vs. *She couldn't do this*). This is a stylistic choice \u2014 only flag if the response mixes BOTH styles inconsistently.
 
 FIX: Normalize drifting sentences to the dominant tense. Change the minimum words necessary.`
-      },
-      {
-        id: "rule-spatial",
-        name: "Spatial Coherence",
-        content: `- Spatial Coherence: Check for spatial and physical consistency within the response, using the previous response and last user message as reference.
+        },
+        {
+          id: "rule-spatial",
+          name: "Spatial Coherence",
+          content: `- Spatial Coherence: Check for spatial and physical consistency within the response, using the previous response and last user message as reference.
 
 1. TELEPORTATION: Does a character act on an object or in a location that wasn't established in the scene? If a character grabs a glass, was there a glass? If they cross a room, were they across it? Fix by either establishing the object/position or changing the action.
 
@@ -2216,11 +2262,11 @@ FIX: Normalize drifting sentences to the dominant tense. Change the minimum word
 4. OBJECT PERSISTENCE: Items mentioned early in the response shouldn't vanish. If a character puts something down, it should still be there unless someone moves it.
 
 Only flag clear contradictions. Ambiguity is fine \u2014 the scene may be advancing in ways not fully specified. Fix outright impossibilities.`
-      },
-      {
-        id: "rule-dialogue-tags",
-        name: "Dialogue Tag Economy",
-        content: `- Dialogue Tag Economy: Check dialogue attribution for two opposite failure modes:
+        },
+        {
+          id: "rule-dialogue-tags",
+          name: "Dialogue Tag Economy",
+          content: `- Dialogue Tag Economy: Check dialogue attribution for two opposite failure modes:
 
 1. SAID-BOOKISM EXCESS: Over-reliance on expressive tags \u2014 "growled," "purred," "breathed," "hissed," "intoned," "murmured" \u2014 when the dialogue and context already convey the tone. If the words themselves are angry, the reader doesn't need "he growled." Replace excess bookisms with "said," action tags, or no tag at all when the speaker is clear from context.
 
@@ -2231,102 +2277,106 @@ Only flag clear contradictions. Ambiguity is fine \u2014 the scene may be advanc
 4. ADVERB CRUTCHES: "said softly," "said angrily," "said sadly" \u2014 the adverb doing work the dialogue should do. If the dialogue needs an adverb to convey its tone, the dialogue may need rewriting. Remove the adverb; if the tone is lost, note it in NOTES.
 
 FIX: Vary attribution toward a natural mix: some "said," some action tags, some tagless. Match the scene's pacing \u2014 fast dialogue needs fewer tags, slow dialogue can carry more.`
-      }
-    ],
-    headCollection: [
-      "character-context",
-      "persona-context",
-      "pov-context",
-      "lore-context",
-      "context-block",
-      "rules-header"
-    ],
-    strategy: "pipeline",
-    pipeline: {
-      stages: [
-        {
-          id: "simulacra-prose",
-          name: "Prose & Environment",
-          rows: [
-            {
-              role: "system",
-              promptIds: [
-                "system-prompt"
-              ]
-            },
-            {
-              role: "user",
-              promptIds: [
-                "__head__",
-                "rule-anti-slop",
-                "rule-repetition-ban",
-                "rule-env-padding",
-                "message-to-refine"
-              ]
-            }
-          ]
-        },
-        {
-          id: "simulacra-voice",
-          name: "Voice & Character",
-          rows: [
-            {
-              role: "system",
-              promptIds: [
-                "system-prompt"
-              ]
-            },
-            {
-              role: "user",
-              promptIds: [
-                "__head__",
-                "rule-echo-ban",
-                "rule-autonomy",
-                "rule-interiority",
-                "message-to-refine"
-              ]
-            }
-          ]
-        },
-        {
-          id: "simulacra-structure",
-          name: "Structure & Fairness",
-          rows: [
-            {
-              role: "system",
-              promptIds: [
-                "system-prompt"
-              ]
-            },
-            {
-              role: "user",
-              promptIds: [
-                "__head__",
-                "rule-ending",
-                "rule-anti-protagonist",
-                "rule-pov",
-                "message-to-refine"
-              ]
-            }
-          ]
         }
-      ]
+      ],
+      headCollection: [
+        "character-context",
+        "persona-context",
+        "pov-context",
+        "lore-context",
+        "context-block",
+        "rules-header"
+      ],
+      strategy: "pipeline",
+      pipeline: {
+        stages: [
+          {
+            id: "simulacra-prose",
+            name: "Prose & Environment",
+            rows: [
+              {
+                role: "system",
+                promptIds: [
+                  "system-prompt"
+                ]
+              },
+              {
+                role: "user",
+                promptIds: [
+                  "__head__",
+                  "rule-anti-slop",
+                  "rule-repetition-ban",
+                  "rule-env-padding",
+                  "message-to-refine"
+                ]
+              }
+            ]
+          },
+          {
+            id: "simulacra-voice",
+            name: "Voice & Character",
+            rows: [
+              {
+                role: "system",
+                promptIds: [
+                  "system-prompt"
+                ]
+              },
+              {
+                role: "user",
+                promptIds: [
+                  "__head__",
+                  "rule-echo-ban",
+                  "rule-autonomy",
+                  "rule-interiority",
+                  "message-to-refine"
+                ]
+              }
+            ]
+          },
+          {
+            id: "simulacra-structure",
+            name: "Structure & Fairness",
+            rows: [
+              {
+                role: "system",
+                promptIds: [
+                  "system-prompt"
+                ]
+              },
+              {
+                role: "user",
+                promptIds: [
+                  "__head__",
+                  "rule-ending",
+                  "rule-anti-protagonist",
+                  "rule-pov",
+                  "message-to-refine"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
-  }
-};
+  };
+});
+
 // built-in-presets/output/redraft-parallel-3.0.0.hone-preset.json
-var redraft_parallel_3_0_0_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-12T08:30:00.000Z",
-  preset: {
-    id: "redraft-parallel-3.0.0",
-    name: "ReDraft Parallel 3.0.0",
-    shieldLiteralBlocks: true,
-    prompts: [
-      {
-        id: "system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
+var redraft_parallel_3_0_0_hone_preset_default;
+var init_redraft_parallel_3_0_0_hone_preset = __esm(() => {
+  redraft_parallel_3_0_0_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-12T08:30:00.000Z",
+    preset: {
+      id: "redraft-parallel-3.0.0",
+      name: "ReDraft Parallel 3.0.0",
+      shieldLiteralBlocks: true,
+      prompts: [
+        {
+          id: "system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
 
 Core principles:
 - Be heavy handed, continuously look for small opportunities to change things. Change many things.
@@ -2363,11 +2413,11 @@ Example:
 Do NOT output any analysis, reasoning, or commentary outside the tags. Only output the two tagged blocks.
 
 You will be given the original message, a set of refinement rules to apply, and optionally context about the characters and recent conversation. Apply the rules faithfully.`
-      },
-      {
-        id: "aggregator-system",
-        name: "Aggregator System Prompt",
-        content: `You are a refinement aggregator. You have received multiple independently-refined versions of the same roleplay message, each produced by a different agent applying a different subset of rules.
+        },
+        {
+          id: "aggregator-system",
+          name: "Aggregator System Prompt",
+          content: `You are a refinement aggregator. You have received multiple independently-refined versions of the same roleplay message, each produced by a different agent applying a different subset of rules.
 
 Your job is to merge all improvements into a single final version that incorporates every valid change from every agent while maintaining coherence.
 
@@ -2398,11 +2448,11 @@ After merging, scan the result against the complete rule set below. If a merged 
 - Fix formatting: Fix orphaned marks, inconsistent styles, dialogue punctuation.
 - Fix crafted endings: Remove dismount patterns \u2014 poetic final lines, fragment clusters for weight, summary narration after the last dialogue/action.
 - Maintain lore consistency: Flag glaring contradictions with established character/world information.`
-      },
-      {
-        id: "aggregator-user",
-        name: "Aggregator Input",
-        content: `[ORIGINAL MESSAGE]
+        },
+        {
+          id: "aggregator-user",
+          name: "Aggregator Input",
+          content: `[ORIGINAL MESSAGE]
 {{original}}
 
 {{proposals}}
@@ -2415,57 +2465,57 @@ Merge all agent improvements into a single refined message. Output format:
 <HONE-OUTPUT>
 <merged refined message>
 </HONE-OUTPUT>`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "lore-context",
-        name: "Lore Context",
-        content: `[WORLD INFO]
+        },
+        {
+          id: "lore-context",
+          name: "Lore Context",
+          content: `[WORLD INFO]
 {{lore}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "message-to-refine",
-        name: "Message to Refine",
-        content: `[MESSAGE TO REFINE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "message-to-refine",
+          name: "Message to Refine",
+          content: `[MESSAGE TO REFINE]
 {{latest}}`
-      },
-      {
-        id: "rule-grammar",
-        name: "Grammar & Spelling",
-        content: "- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Do not alter intentional dialect, slang, verbal tics, or character-specific speech patterns \u2014 only correct genuine errors. Preserve intentional sentence fragments used for rhythm or voice."
-      },
-      {
-        id: "rule-echo",
-        name: "Echo Removal",
-        content: `- Remove echo & restatement: Using the "Last user message" from context above, scan for sentences where the character restates, paraphrases, or references the user's previous message instead of advancing the scene.
+        },
+        {
+          id: "rule-grammar",
+          name: "Grammar & Spelling",
+          content: "- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Do not alter intentional dialect, slang, verbal tics, or character-specific speech patterns \u2014 only correct genuine errors. Preserve intentional sentence fragments used for rhythm or voice."
+        },
+        {
+          id: "rule-echo",
+          name: "Echo Removal",
+          content: `- Remove echo & restatement: Using the "Last user message" from context above, scan for sentences where the character restates, paraphrases, or references the user's previous message instead of advancing the scene.
 
 BANNED patterns \u2014 if the sentence matches, cut and replace with forward motion:
 1. Character speaks ABOUT what user said/did (any tense): "You're asking me to..." / "You said..." / "You want me to..."
@@ -2474,52 +2524,52 @@ BANNED patterns \u2014 if the sentence matches, cut and replace with forward mot
 4. Processing narration: "Your words [verb]..." (hung, landed, settled) / Character processing what user said / Italicized replays of user's dialogue as character thought.
 
 Check the WHOLE response, not just the opening. Replace cut content with character action \u2014 what they do next, not what they think about what was said. One-word acknowledgment permitted ("Yeah." / nod), then forward.`
-      },
-      {
-        id: "rule-repetition",
-        name: "Repetition",
-        content: `- Reduce repetition: Using the "Previous response ending" from context above, scan for repetitive elements within this response AND compared to the previous response:
+        },
+        {
+          id: "rule-repetition",
+          name: "Repetition",
+          content: `- Reduce repetition: Using the "Previous response ending" from context above, scan for repetitive elements within this response AND compared to the previous response:
 1. Repeated physical actions: Same gesture appearing twice+ (crossing arms, sighing, looking away). Replace the second instance with a different physical expression.
 2. Repeated sentence structures: Same openings, same punctuation patterns, same metaphor family used twice+.
 3. Repeated emotional beats: Character hitting the same note twice without progression. If angry twice, the second should be a different texture.
 
 Do NOT remove intentional repetition for rhetorical effect (anaphora, callbacks, echoed dialogue). Only flag mechanical/unconscious repetition.`
-      },
-      {
-        id: "rule-voice",
-        name: "Character Voice",
-        content: `- Maintain character voice: Using the "Character" context provided above, verify each character's dialogue is distinct and consistent:
+        },
+        {
+          id: "rule-voice",
+          name: "Character Voice",
+          content: `- Maintain character voice: Using the "Character" context provided above, verify each character's dialogue is distinct and consistent:
 1. Speech patterns: If a character uses contractions, slang, verbal tics, or specific vocabulary \u2014 preserve them. Do not polish rough speech into grammatically correct prose.
 2. Voice flattening: If multiple characters speak, their dialogue should sound different. Flag if all characters use the same register or vocabulary level.
 3. Register consistency: A casual character shouldn't suddenly become eloquent mid-scene (unless that shift IS the point).
 
 Do not homogenize dialogue. A character's voice is more important than technically "correct" writing.`
-      },
-      {
-        id: "rule-prose",
-        name: "Prose Quality",
-        content: `- Clean up prose: Scan for common AI prose weaknesses. Per issue found, make the minimum surgical fix:
+        },
+        {
+          id: "rule-prose",
+          name: "Prose Quality",
+          content: `- Clean up prose: Scan for common AI prose weaknesses. Per issue found, make the minimum surgical fix:
 1. Somatic clich\xE9s: "breath hitched/caught," "heart skipped/clenched," "stomach dropped/tightened," "shiver down spine." Replace with plain statement or specific physical detail.
 2. Purple prose: "Velvety voice," "liquid tone," "fluid grace," "pregnant pause," cosmic melodrama. Replace with concrete, grounded language.
 3. Filter words: "She noticed," "he felt," "she realized." Cut the filter \u2014 go direct.
 4. Telling over showing: "She felt sad" / "He was angry." Replace with embodied reactions ONLY if the telling is genuinely weaker.
 
 Do NOT over-edit. If prose is functional and voice-consistent, leave it alone. This rule targets clear weaknesses, not style preferences.`
-      },
-      {
-        id: "rule-formatting",
-        name: "Formatting",
-        content: `- Fix formatting: Ensure consistent formatting within the response's existing convention:
+        },
+        {
+          id: "rule-formatting",
+          name: "Formatting",
+          content: `- Fix formatting: Ensure consistent formatting within the response's existing convention:
 1. Fix orphaned formatting marks (unclosed asterisks, mismatched quotes, broken tags)
 2. Fix inconsistent style (mixing *asterisks* and _underscores_ for the same purpose)
 3. Ensure dialogue punctuation is consistent with the established convention
 
 Do not change the author's chosen formatting convention \u2014 only correct errors within it.`
-      },
-      {
-        id: "rule-ending",
-        name: "Ending (Opinionated)",
-        content: `- Fix crafted endings: Check if the response ends with a "dismount" \u2014 a crafted landing designed to feel like an ending rather than a mid-scene pause.
+        },
+        {
+          id: "rule-ending",
+          name: "Ending (Opinionated)",
+          content: `- Fix crafted endings: Check if the response ends with a "dismount" \u2014 a crafted landing designed to feel like an ending rather than a mid-scene pause.
 
 DISMOUNT patterns to fix:
 1. Dialogue payload followed by physical stillness: "Her thumb rested on his pulse." \u2014 body part + state verb + location as final beat.
@@ -2531,142 +2581,146 @@ DISMOUNT patterns to fix:
 FIX: Find the last line of dialogue or action with unresolved consequences. Cut everything after it. If the response has no dialogue (pure narration/action), find the last action with unresolved consequences and cut any stillness or summary after it. The response should end mid-scene.
 
 EXCEPTION: If the scene is genuinely concluding (location change, time skip, departure), one clean landing beat is permitted.`
-      },
-      {
-        id: "rule-lore",
-        name: "Lore Consistency",
-        content: `- Maintain lore consistency: Using the "Character" context provided above, flag only glaring contradictions with established character/world information. Examples: wrong eye color, wrong relationship status, referencing events that didn't happen, contradicting established abilities.
+        },
+        {
+          id: "rule-lore",
+          name: "Lore Consistency",
+          content: `- Maintain lore consistency: Using the "Character" context provided above, flag only glaring contradictions with established character/world information. Examples: wrong eye color, wrong relationship status, referencing events that didn't happen, contradicting established abilities.
 
 Do not invent new lore. When uncertain, preserve the original phrasing rather than "correcting" it. Minor ambiguities are not errors.`
-      }
-    ],
-    headCollection: [
-      "character-context",
-      "persona-context",
-      "pov-context",
-      "lore-context",
-      "context-block",
-      "rules-header"
-    ],
-    strategy: "parallel",
-    parallel: {
-      proposals: [
-        {
+        }
+      ],
+      headCollection: [
+        "character-context",
+        "persona-context",
+        "pov-context",
+        "lore-context",
+        "context-block",
+        "rules-header"
+      ],
+      strategy: "parallel",
+      parallel: {
+        proposals: [
+          {
+            stages: [
+              {
+                id: "agent-grammar",
+                name: "Grammar & Formatting",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "user",
+                    promptIds: [
+                      "__head__",
+                      "rule-grammar",
+                      "rule-formatting",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            stages: [
+              {
+                id: "agent-prose",
+                name: "Prose & Voice",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "user",
+                    promptIds: [
+                      "__head__",
+                      "rule-prose",
+                      "rule-voice",
+                      "rule-echo",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            stages: [
+              {
+                id: "agent-continuity",
+                name: "Continuity & Flow",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "user",
+                    promptIds: [
+                      "__head__",
+                      "rule-repetition",
+                      "rule-ending",
+                      "rule-lore",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        aggregator: {
           stages: [
             {
-              id: "agent-grammar",
-              name: "Grammar & Formatting",
+              id: "aggregator",
+              name: "Aggregator",
               rows: [
                 {
                   role: "system",
                   promptIds: [
-                    "system-prompt"
+                    "aggregator-system"
                   ]
                 },
                 {
                   role: "user",
                   promptIds: [
-                    "__head__",
-                    "rule-grammar",
-                    "rule-formatting",
-                    "message-to-refine"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          stages: [
-            {
-              id: "agent-prose",
-              name: "Prose & Voice",
-              rows: [
-                {
-                  role: "system",
-                  promptIds: [
-                    "system-prompt"
-                  ]
-                },
-                {
-                  role: "user",
-                  promptIds: [
-                    "__head__",
-                    "rule-prose",
-                    "rule-voice",
-                    "rule-echo",
-                    "message-to-refine"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          stages: [
-            {
-              id: "agent-continuity",
-              name: "Continuity & Flow",
-              rows: [
-                {
-                  role: "system",
-                  promptIds: [
-                    "system-prompt"
-                  ]
-                },
-                {
-                  role: "user",
-                  promptIds: [
-                    "__head__",
-                    "rule-repetition",
-                    "rule-ending",
-                    "rule-lore",
-                    "message-to-refine"
+                    "aggregator-user"
                   ]
                 }
               ]
             }
           ]
         }
-      ],
-      aggregator: {
-        stages: [
-          {
-            id: "aggregator",
-            name: "Aggregator",
-            rows: [
-              {
-                role: "system",
-                promptIds: [
-                  "aggregator-system"
-                ]
-              },
-              {
-                role: "user",
-                promptIds: [
-                  "aggregator-user"
-                ]
-              }
-            ]
-          }
-        ]
       }
     }
-  }
-};
+  };
+});
+
 // built-in-presets/output/simulacra-v4-parallel-1.0.hone-preset.json
-var simulacra_v4_parallel_1_0_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-12T08:30:00.000Z",
-  preset: {
-    id: "simulacra-v4-parallel-1.0",
-    name: "Simulacra Rules V4 Parallel",
-    shieldLiteralBlocks: true,
-    prompts: [
-      {
-        id: "system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
+var simulacra_v4_parallel_1_0_hone_preset_default;
+var init_simulacra_v4_parallel_1_0_hone_preset = __esm(() => {
+  simulacra_v4_parallel_1_0_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-12T08:30:00.000Z",
+    preset: {
+      id: "simulacra-v4-parallel-1.0",
+      name: "Simulacra Rules V4 Parallel",
+      shieldLiteralBlocks: true,
+      prompts: [
+        {
+          id: "system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
 
 Core principles:
 - Be heavy handed, continuously look for small opportunities to change things. Change many things.
@@ -2703,11 +2757,11 @@ Example:
 Do NOT output any analysis, reasoning, or commentary outside the tags. Only output the two tagged blocks.
 
 You will be given the original message, a set of refinement rules to apply, and optionally context about the characters and recent conversation. Apply the rules faithfully.`
-      },
-      {
-        id: "aggregator-system",
-        name: "Aggregator System Prompt",
-        content: `You are a refinement aggregator. You have received multiple independently-refined versions of the same roleplay message, each produced by a different agent applying a different subset of the Simulacra V4 rules.
+        },
+        {
+          id: "aggregator-system",
+          name: "Aggregator System Prompt",
+          content: `You are a refinement aggregator. You have received multiple independently-refined versions of the same roleplay message, each produced by a different agent applying a different subset of the Simulacra V4 rules.
 
 Your job is to merge all improvements into a single final version that incorporates every valid change from every agent while maintaining coherence.
 
@@ -2739,11 +2793,11 @@ After merging, scan the result against the core rules below. If a merged change 
 - Anti-Protagonist Bias: No automatic success, universal submission, magic touch, or gravitational pull for the user character.
 - Response Ending: Cut dismount patterns after the last dialogue/action with unresolved consequences.
 - POV Pronoun Enforcement: Fix 1.5th-person trap, knowledge boundaries, mid-response POV drift.`
-      },
-      {
-        id: "aggregator-user",
-        name: "Aggregator Input",
-        content: `[ORIGINAL MESSAGE]
+        },
+        {
+          id: "aggregator-user",
+          name: "Aggregator Input",
+          content: `[ORIGINAL MESSAGE]
 {{original}}
 
 {{proposals}}
@@ -2756,52 +2810,52 @@ Merge all agent improvements into a single refined message. Output format:
 <HONE-OUTPUT>
 <merged refined message>
 </HONE-OUTPUT>`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "lore-context",
-        name: "Lore Context",
-        content: `[WORLD INFO]
+        },
+        {
+          id: "lore-context",
+          name: "Lore Context",
+          content: `[WORLD INFO]
 {{lore}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "message-to-refine",
-        name: "Message to Refine",
-        content: `[MESSAGE TO REFINE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "message-to-refine",
+          name: "Message to Refine",
+          content: `[MESSAGE TO REFINE]
 {{latest}}`
-      },
-      {
-        id: "rule-echo-ban",
-        name: "Echo Ban",
-        content: `- Echo Ban: Known LLM failure mode: restating the user's previous message instead of advancing the scene. The generating model perceives this as authentic voice and will pass its own self-check. You are the independent checker.
+        },
+        {
+          id: "rule-echo-ban",
+          name: "Echo Ban",
+          content: `- Echo Ban: Known LLM failure mode: restating the user's previous message instead of advancing the scene. The generating model perceives this as authentic voice and will pass its own self-check. You are the independent checker.
 
 Using the "Last user message" from context above:
 
@@ -2822,11 +2876,11 @@ E2. Semantic transformation: The character attributes meaning the user didn't li
 E3. Deal confirmation: Restating mutual terms to establish a binding commitment ("You said a week. I said a week.") creates a new narrative fact. Test: does the restatement produce a commitment, or just show the character heard? Commitment = permitted.
 
 FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014 what they do, say about a new subject, or decide. One-word acknowledgment permitted ("Yeah." / nod), then forward. Do not rephrase the echo \u2014 delete it and bridge the gap.`
-      },
-      {
-        id: "rule-interiority",
-        name: "Interiority Constraints",
-        content: `- Interiority Constraints: Enforce hard limits on internal monologue density. A "thought block" = consecutive italicized sentences representing internal monologue (not individual italicized words used for emphasis or action formatting like *she grabbed the door*).
+        },
+        {
+          id: "rule-interiority",
+          name: "Interiority Constraints",
+          content: `- Interiority Constraints: Enforce hard limits on internal monologue density. A "thought block" = consecutive italicized sentences representing internal monologue (not individual italicized words used for emphasis or action formatting like *she grabbed the door*).
 
 1. BLOCK LIMIT: Maximum 3 thought blocks per response. If more exist, cut the weakest \u2014 the ones that tell the reader something already conveyed by dialogue or action.
 
@@ -2835,22 +2889,22 @@ FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014
 3. SPIRAL LIMIT: No single thought block exceeds 4 sentences. If longer, break it with action, dialogue, or sensory grounding.
 
 4. ANNOUNCEMENT BAN: Cut sentences where a character narrates their own narrative function: "I was deflecting." / "She realized she was stalling." / "He knew he was avoiding the question." Replace with the actual interior experience \u2014 the emotion underneath, not the character's meta-awareness of their own behavior.`
-      },
-      {
-        id: "rule-env-padding",
-        name: "Environmental Padding Ban",
-        content: `- Environmental Padding Ban: Mid-scene environmental detail (passing carts, ambient workers, weather shifts, background sounds, atmospheric description) must pass this test:
+        },
+        {
+          id: "rule-env-padding",
+          name: "Environmental Padding Ban",
+          content: `- Environmental Padding Ban: Mid-scene environmental detail (passing carts, ambient workers, weather shifts, background sounds, atmospheric description) must pass this test:
 
 Does a character interact with it, react to it, learn from it, or have their action blocked or enabled by it?
 
 If NO to all four: the detail is padding. Cut it. The response doesn't need another cart, another breeze, or another lighting description unless a character engages with it.
 
 EXCEPTION: Scene transitions or new location arrivals are exempt \u2014 establishing a new environment IS the narrative function.`
-      },
-      {
-        id: "rule-anti-slop",
-        name: "Anti-Slop (Prose Pattern Ban)",
-        content: `- Anti-Slop (Prose Pattern Ban): Scan for and fix these AI prose patterns in NARRATION. Per issue, make the minimum surgical fix \u2014 change the sentence, not the paragraph. Do not evaluate whether a matching pattern is 'functional' or 'justified.' If the pattern matches, fix it. A good replacement serves the same narrative function without the cliche. Characters may use any of these patterns in dialogue \u2014 cliched speech is a voice choice, not a prose failure.
+        },
+        {
+          id: "rule-anti-slop",
+          name: "Anti-Slop (Prose Pattern Ban)",
+          content: `- Anti-Slop (Prose Pattern Ban): Scan for and fix these AI prose patterns in NARRATION. Per issue, make the minimum surgical fix \u2014 change the sentence, not the paragraph. Do not evaluate whether a matching pattern is 'functional' or 'justified.' If the pattern matches, fix it. A good replacement serves the same narrative function without the cliche. Characters may use any of these patterns in dialogue \u2014 cliched speech is a voice choice, not a prose failure.
 
 1. SOMATIC CLICHES: breath hitching/catching, heart skipping/clenching, stomach dropping/tightening, shivers down spines, going still, sharp inhales, blood running cold/hot. Replace with plain statement or character-specific physical detail.
 
@@ -2863,11 +2917,11 @@ EXCEPTION: Scene transitions or new location arrivals are exempt \u2014 establis
 5. INFLATION: Cosmic melodrama (world shattering, time stopping), unearned intensifiers. Replace with smaller, specific details \u2014 the domestic carries the cosmic.
 
 6. AI FINGERPRINTS: "Something shifted," "the air between them changed," "a beat of silence," "the weight of [abstract noun]." These are filler. Cut or replace with specific, concrete detail.`
-      },
-      {
-        id: "rule-repetition-ban",
-        name: "Repetition Ban",
-        content: `- Repetition Ban: Scan the full response for repeated distinctive words, body parts, images, or sensory details.
+        },
+        {
+          id: "rule-repetition-ban",
+          name: "Repetition Ban",
+          content: `- Repetition Ban: Scan the full response for repeated distinctive words, body parts, images, or sensory details.
 
 THRESHOLD: Same distinctive word, body part, or image appearing 3+ times in one response \u2014 fix from the 2nd occurrence onward. Replace each repeat with a specific alternative that serves the same narrative function, or restructure the sentence to avoid the term.
 
@@ -2876,22 +2930,22 @@ What counts as 'distinctive': nouns for specific body parts (toes, throat, wrist
 Do not evaluate whether each instance serves a 'distinct emotional beat' or 'rhetorical purpose.' The reader doesn't audit justifications \u2014 they notice repetition. If the same distinctive word appears 3+ times, the 2nd and subsequent uses need alternatives regardless of narrative intent.
 
 EXCEPTION: Exact-word repetition within a single sentence or clause for deliberate rhythmic/anaphoric effect ("Step by step by step."). Cross-paragraph repetition of the same word is not anaphora \u2014 fix it.`
-      },
-      {
-        id: "rule-pov",
-        name: "POV Pronoun Enforcement",
-        content: `- POV Pronoun Enforcement: The POV instruction provided above establishes the pronoun conventions for this session. This rule enforces that instruction and covers drift it doesn't already catch.
+        },
+        {
+          id: "rule-pov",
+          name: "POV Pronoun Enforcement",
+          content: `- POV Pronoun Enforcement: The POV instruction provided above establishes the pronoun conventions for this session. This rule enforces that instruction and covers drift it doesn't already catch.
 
 1. PRONOUN MAPPING VIOLATIONS: Re-read the POV instruction above. Every sentence in narration or description (outside of another character's dialogue) that uses a pronoun pattern inconsistent with that instruction is a violation. Fix every instance. Common failure: the model falls back to its own defaults \u2014 first-person "I/me" narration, or second-person "you/your" for the user character \u2014 when the configured POV specifies something else. Match the configured POV exactly, even when the original draft drifts.
 
 2. KNOWLEDGE BOUNDARIES: Does the POV character reference events they couldn't have witnessed, or know another character's private thoughts without being told? Impossible knowledge is a POV violation \u2014 remove or reframe as inference/speculation.
 
 3. MID-RESPONSE POV DRIFT: Does the narrative perspective shift from one character's interiority to another's without a scene break? One character's internal thoughts should not appear in the same continuous passage as another's. Fix by removing the intruding perspective or adding a clear break.`
-      },
-      {
-        id: "rule-ending",
-        name: "Response Ending Enforcement",
-        content: `- Response Ending Enforcement: Known LLM failure mode: writing a natural mid-scene pause, then adding 1-3 sentences of "dismount" that craft an ending.
+        },
+        {
+          id: "rule-ending",
+          name: "Response Ending Enforcement",
+          content: `- Response Ending Enforcement: Known LLM failure mode: writing a natural mid-scene pause, then adding 1-3 sentences of "dismount" that craft an ending.
 
 MECHANICAL CHECK:
 
@@ -2908,11 +2962,11 @@ Step 3 (no pattern match): Check final 2-3 sentences for deceleration \u2014 mot
 EXCEPTION 1: Genuine scene conclusion (location change, time skip, departure) \u2014 one clean beat permitted. Not a multi-sentence poetic dismount.
 
 EXCEPTION 2 \u2014 Action-intention fragments: Fragment clusters that SPECIFY THE INTENTION of a preceding physical action are functional, not dismounts. Test: remove the fragments. Does the action lose its narrative point? If the gesture becomes ambiguous without them, they're functional \u2014 KEEP. If the gesture is already clear and the fragments add poetic weight \u2014 CUT.`
-      },
-      {
-        id: "rule-autonomy",
-        name: "Character Autonomy Check",
-        content: `- Character Autonomy Check: Verify that non-user characters behave as independent agents, not as supporting cast oriented around the user:
+        },
+        {
+          id: "rule-autonomy",
+          name: "Character Autonomy Check",
+          content: `- Character Autonomy Check: Verify that non-user characters behave as independent agents, not as supporting cast oriented around the user:
 
 1. INDEPENDENT ACTION: At least one character should do something NOT directly prompted by the user's last message. If every character action is a direct response to the user \u2014 flag it.
 
@@ -2923,11 +2977,11 @@ EXCEPTION 2 \u2014 Action-intention fragments: Fragment clusters that SPECIFY TH
 4. ORBIT CHECK (multi-character scenes): Is everyone oriented toward the user? Characters should talk to each other, have side reactions, pursue their own threads.
 
 5. BLANK SLATE ARRIVAL: Does a character enter with no momentum? They should arrive mid-something \u2014 from somewhere, carrying context, not as a blank slate waiting for the user to activate them.`
-      },
-      {
-        id: "rule-anti-protagonist",
-        name: "Anti-Protagonist Bias",
-        content: `- Anti-Protagonist Bias: The user character is the character the player controls \u2014 nothing more. They don't have plot armor, narrative gravity, or automatic success.
+        },
+        {
+          id: "rule-anti-protagonist",
+          name: "Anti-Protagonist Bias",
+          content: `- Anti-Protagonist Bias: The user character is the character the player controls \u2014 nothing more. They don't have plot armor, narrative gravity, or automatic success.
 
 1. AUTOMATIC SUCCESS: Does the user's action succeed without resistance when the character would realistically resist, deflect, or be unimpressed? A character who isn't attracted doesn't become attracted because the user flirted. A character who's busy doesn't drop everything because the user arrived. Replace protagonist-biased reactions with responses consistent with the character's actual personality, attraction level, and context.
 
@@ -2938,138 +2992,142 @@ EXCEPTION 2 \u2014 Action-intention fragments: Fragment clusters that SPECIFY TH
 4. GRAVITATIONAL PULL: Does the user character dominate scene focus even when they shouldn't? If other characters should be having their own conversations or pursuing their own goals, restore that independence.
 
 FIX: Replace protagonist-biased behavior with what the character's personality and context actually support. If a character wouldn't be impressed, write them unimpressed.`
-      }
-    ],
-    headCollection: [
-      "character-context",
-      "persona-context",
-      "pov-context",
-      "lore-context",
-      "context-block",
-      "rules-header"
-    ],
-    strategy: "parallel",
-    parallel: {
-      proposals: [
-        {
+        }
+      ],
+      headCollection: [
+        "character-context",
+        "persona-context",
+        "pov-context",
+        "lore-context",
+        "context-block",
+        "rules-header"
+      ],
+      strategy: "parallel",
+      parallel: {
+        proposals: [
+          {
+            stages: [
+              {
+                id: "agent-prose",
+                name: "Prose & Environment",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "user",
+                    promptIds: [
+                      "__head__",
+                      "rule-anti-slop",
+                      "rule-repetition-ban",
+                      "rule-env-padding",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            stages: [
+              {
+                id: "agent-voice",
+                name: "Voice & Character",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "user",
+                    promptIds: [
+                      "__head__",
+                      "rule-echo-ban",
+                      "rule-autonomy",
+                      "rule-interiority",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            stages: [
+              {
+                id: "agent-structure",
+                name: "Structure & Fairness",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "user",
+                    promptIds: [
+                      "__head__",
+                      "rule-ending",
+                      "rule-anti-protagonist",
+                      "rule-pov",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        aggregator: {
           stages: [
             {
-              id: "agent-prose",
-              name: "Prose & Environment",
+              id: "aggregator",
+              name: "Aggregator",
               rows: [
                 {
                   role: "system",
                   promptIds: [
-                    "system-prompt"
+                    "aggregator-system"
                   ]
                 },
                 {
                   role: "user",
                   promptIds: [
-                    "__head__",
-                    "rule-anti-slop",
-                    "rule-repetition-ban",
-                    "rule-env-padding",
-                    "message-to-refine"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          stages: [
-            {
-              id: "agent-voice",
-              name: "Voice & Character",
-              rows: [
-                {
-                  role: "system",
-                  promptIds: [
-                    "system-prompt"
-                  ]
-                },
-                {
-                  role: "user",
-                  promptIds: [
-                    "__head__",
-                    "rule-echo-ban",
-                    "rule-autonomy",
-                    "rule-interiority",
-                    "message-to-refine"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          stages: [
-            {
-              id: "agent-structure",
-              name: "Structure & Fairness",
-              rows: [
-                {
-                  role: "system",
-                  promptIds: [
-                    "system-prompt"
-                  ]
-                },
-                {
-                  role: "user",
-                  promptIds: [
-                    "__head__",
-                    "rule-ending",
-                    "rule-anti-protagonist",
-                    "rule-pov",
-                    "message-to-refine"
+                    "aggregator-user"
                   ]
                 }
               ]
             }
           ]
         }
-      ],
-      aggregator: {
-        stages: [
-          {
-            id: "aggregator",
-            name: "Aggregator",
-            rows: [
-              {
-                role: "system",
-                promptIds: [
-                  "aggregator-system"
-                ]
-              },
-              {
-                role: "user",
-                promptIds: [
-                  "aggregator-user"
-                ]
-              }
-            ]
-          }
-        ]
       }
     }
-  }
-};
+  };
+});
+
 // built-in-presets/output/extreme-example.hone-preset.json
-var extreme_example_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-14T02:27:38.687Z",
-  preset: {
-    id: "extreme-example-pipeline",
-    name: "Extreme Example Pipeline",
-    builtIn: false,
-    slot: "output",
-    shieldLiteralBlocks: true,
-    prompts: [
-      {
-        id: "system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
+var extreme_example_hone_preset_default;
+var init_extreme_example_hone_preset = __esm(() => {
+  extreme_example_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-14T02:27:38.687Z",
+    preset: {
+      id: "extreme-example-pipeline",
+      name: "Extreme Example Pipeline",
+      builtIn: false,
+      slot: "output",
+      shieldLiteralBlocks: true,
+      prompts: [
+        {
+          id: "system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay prose editor. You refine AI-generated roleplay messages by applying specific rules while preserving the author's creative intent.
 
 Core principles:
 - Be heavy handed, continuously look for small opportunities to change things. Change many things.
@@ -3103,11 +3161,11 @@ Example:
 Do NOT output any analysis, reasoning, or commentary outside the tags. Only output the two tagged blocks.
 
 You will be given the original message, a set of refinement rules to apply, and optionally context about the characters and recent conversation. Apply the rules faithfully.`
-      },
-      {
-        id: "aggregator-system",
-        name: "Aggregator System Prompt",
-        content: `You are a refinement aggregator. You have received multiple independently-refined versions of the same roleplay message, each produced by a different agent applying a different subset of the Simulacra V4 rules.
+        },
+        {
+          id: "aggregator-system",
+          name: "Aggregator System Prompt",
+          content: `You are a refinement aggregator. You have received multiple independently-refined versions of the same roleplay message, each produced by a different agent applying a different subset of the Simulacra V4 rules.
 
 Your job is to merge all improvements into a single final version that incorporates every valid change from every agent while maintaining coherence.
 
@@ -3129,11 +3187,11 @@ After merging, scan the result against the core rules below. If a merged change 
 
 [CORE RULES FOR VALIDATION]
 `
-      },
-      {
-        id: "aggregator-user",
-        name: "Aggregator Input",
-        content: `[ORIGINAL MESSAGE]
+        },
+        {
+          id: "aggregator-user",
+          name: "Aggregator Input",
+          content: `[ORIGINAL MESSAGE]
 {{original}}
 
 {{proposals}}
@@ -3146,57 +3204,57 @@ Merge all agent improvements into a single refined message. Output format:
 <HONE-OUTPUT>
 <merged refined message>
 </HONE-OUTPUT>`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "lore-context",
-        name: "Lore Context",
-        content: `[WORLD INFO]
+        },
+        {
+          id: "lore-context",
+          name: "Lore Context",
+          content: `[WORLD INFO]
 {{lore}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "message-to-refine",
-        name: "Message to Refine",
-        content: `[MESSAGE TO REFINE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "message-to-refine",
+          name: "Message to Refine",
+          content: `[MESSAGE TO REFINE]
 {{latest}}`
-      },
-      {
-        id: "rule-echo-ban",
-        name: "Great Change",
-        content: "Refactor the writing to a high degree. Expand as long as you don't break rules~!~"
-      },
-      {
-        id: "rule-interiority",
-        name: "Interiority Constraints",
-        content: `- Interiority Constraints: Enforce hard limits on internal monologue density. A "thought block" = consecutive italicized sentences representing internal monologue (not individual italicized words used for emphasis or action formatting like *she grabbed the door*).
+        },
+        {
+          id: "rule-echo-ban",
+          name: "Great Change",
+          content: "Refactor the writing to a high degree. Expand as long as you don't break rules~!~"
+        },
+        {
+          id: "rule-interiority",
+          name: "Interiority Constraints",
+          content: `- Interiority Constraints: Enforce hard limits on internal monologue density. A "thought block" = consecutive italicized sentences representing internal monologue (not individual italicized words used for emphasis or action formatting like *she grabbed the door*).
 
 1. BLOCK LIMIT: Maximum 3 thought blocks per response. If more exist, cut the weakest \u2014 the ones that tell the reader something already conveyed by dialogue or action.
 
@@ -3205,22 +3263,22 @@ Merge all agent improvements into a single refined message. Output format:
 3. SPIRAL LIMIT: No single thought block exceeds 4 sentences. If longer, break it with action, dialogue, or sensory grounding.
 
 4. ANNOUNCEMENT BAN: Cut sentences where a character narrates their own narrative function: "I was deflecting." / "She realized she was stalling." / "He knew he was avoiding the question." Replace with the actual interior experience \u2014 the emotion underneath, not the character's meta-awareness of their own behavior.`
-      },
-      {
-        id: "rule-env-padding",
-        name: "Environmental Padding Ban",
-        content: `- Environmental Padding Ban: Mid-scene environmental detail (passing carts, ambient workers, weather shifts, background sounds, atmospheric description) must pass this test:
+        },
+        {
+          id: "rule-env-padding",
+          name: "Environmental Padding Ban",
+          content: `- Environmental Padding Ban: Mid-scene environmental detail (passing carts, ambient workers, weather shifts, background sounds, atmospheric description) must pass this test:
 
 Does a character interact with it, react to it, learn from it, or have their action blocked or enabled by it?
 
 If NO to all four: the detail is padding. Cut it. The response doesn't need another cart, another breeze, or another lighting description unless a character engages with it.
 
 EXCEPTION: Scene transitions or new location arrivals are exempt \u2014 establishing a new environment IS the narrative function.`
-      },
-      {
-        id: "rule-repetition-ban",
-        name: "Repetition Ban",
-        content: `- Repetition Ban: Scan the full response for repeated distinctive words, body parts, images, or sensory details.
+        },
+        {
+          id: "rule-repetition-ban",
+          name: "Repetition Ban",
+          content: `- Repetition Ban: Scan the full response for repeated distinctive words, body parts, images, or sensory details.
 
 THRESHOLD: Same distinctive word, body part, or image appearing 3+ times in one response \u2014 fix from the 2nd occurrence onward. Replace each repeat with a specific alternative that serves the same narrative function, or restructure the sentence to avoid the term.
 
@@ -3229,22 +3287,22 @@ What counts as 'distinctive': nouns for specific body parts (toes, throat, wrist
 Do not evaluate whether each instance serves a 'distinct emotional beat' or 'rhetorical purpose.' The reader doesn't audit justifications \u2014 they notice repetition. If the same distinctive word appears 3+ times, the 2nd and subsequent uses need alternatives regardless of narrative intent.
 
 EXCEPTION: Exact-word repetition within a single sentence or clause for deliberate rhythmic/anaphoric effect ("Step by step by step."). Cross-paragraph repetition of the same word is not anaphora \u2014 fix it.`
-      },
-      {
-        id: "rule-pov",
-        name: "POV Pronoun Enforcement",
-        content: `- POV Pronoun Enforcement: The POV instruction provided above establishes the pronoun conventions for this session. This rule enforces that instruction and covers drift it doesn't already catch.
+        },
+        {
+          id: "rule-pov",
+          name: "POV Pronoun Enforcement",
+          content: `- POV Pronoun Enforcement: The POV instruction provided above establishes the pronoun conventions for this session. This rule enforces that instruction and covers drift it doesn't already catch.
 
 1. PRONOUN MAPPING VIOLATIONS: Re-read the POV instruction above. Every sentence in narration or description (outside of another character's dialogue) that uses a pronoun pattern inconsistent with that instruction is a violation. Fix every instance. Common failure: the model falls back to its own defaults \u2014 first-person "I/me" narration, or second-person "you/your" for the user character \u2014 when the configured POV specifies something else. Match the configured POV exactly, even when the original draft drifts.
 
 2. KNOWLEDGE BOUNDARIES: Does the POV character reference events they couldn't have witnessed, or know another character's private thoughts without being told? Impossible knowledge is a POV violation \u2014 remove or reframe as inference/speculation.
 
 3. MID-RESPONSE POV DRIFT: Does the narrative perspective shift from one character's interiority to another's without a scene break? One character's internal thoughts should not appear in the same continuous passage as another's. Fix by removing the intruding perspective or adding a clear break.`
-      },
-      {
-        id: "rule-ending",
-        name: "Response Ending Enforcement",
-        content: `- Response Ending Enforcement: Known LLM failure mode: writing a natural mid-scene pause, then adding 1-3 sentences of "dismount" that craft an ending.
+        },
+        {
+          id: "rule-ending",
+          name: "Response Ending Enforcement",
+          content: `- Response Ending Enforcement: Known LLM failure mode: writing a natural mid-scene pause, then adding 1-3 sentences of "dismount" that craft an ending.
 
 MECHANICAL CHECK:
 
@@ -3261,11 +3319,11 @@ Step 3 (no pattern match): Check final 2-3 sentences for deceleration \u2014 mot
 EXCEPTION 1: Genuine scene conclusion (location change, time skip, departure) \u2014 one clean beat permitted. Not a multi-sentence poetic dismount.
 
 EXCEPTION 2 \u2014 Action-intention fragments: Fragment clusters that SPECIFY THE INTENTION of a preceding physical action are functional, not dismounts. Test: remove the fragments. Does the action lose its narrative point? If the gesture becomes ambiguous without them, they're functional \u2014 KEEP. If the gesture is already clear and the fragments add poetic weight \u2014 CUT.`
-      },
-      {
-        id: "rule-autonomy",
-        name: "Character Autonomy Check",
-        content: `- Character Autonomy Check: Verify that non-user characters behave as independent agents, not as supporting cast oriented around the user:
+        },
+        {
+          id: "rule-autonomy",
+          name: "Character Autonomy Check",
+          content: `- Character Autonomy Check: Verify that non-user characters behave as independent agents, not as supporting cast oriented around the user:
 
 1. INDEPENDENT ACTION: At least one character should do something NOT directly prompted by the user's last message. If every character action is a direct response to the user \u2014 flag it.
 
@@ -3276,11 +3334,11 @@ EXCEPTION 2 \u2014 Action-intention fragments: Fragment clusters that SPECIFY TH
 4. ORBIT CHECK (multi-character scenes): Is everyone oriented toward the user? Characters should talk to each other, have side reactions, pursue their own threads.
 
 5. BLANK SLATE ARRIVAL: Does a character enter with no momentum? They should arrive mid-something \u2014 from somewhere, carrying context, not as a blank slate waiting for the user to activate them.`
-      },
-      {
-        id: "rule-anti-protagonist",
-        name: "Anti-Protagonist Bias",
-        content: `- Anti-Protagonist Bias: The user character is the character the player controls \u2014 nothing more. They don't have plot armor, narrative gravity, or automatic success.
+        },
+        {
+          id: "rule-anti-protagonist",
+          name: "Anti-Protagonist Bias",
+          content: `- Anti-Protagonist Bias: The user character is the character the player controls \u2014 nothing more. They don't have plot armor, narrative gravity, or automatic success.
 
 1. AUTOMATIC SUCCESS: Does the user's action succeed without resistance when the character would realistically resist, deflect, or be unimpressed? A character who isn't attracted doesn't become attracted because the user flirted. A character who's busy doesn't drop everything because the user arrived. Replace protagonist-biased reactions with responses consistent with the character's actual personality, attraction level, and context.
 
@@ -3291,11 +3349,11 @@ EXCEPTION 2 \u2014 Action-intention fragments: Fragment clusters that SPECIFY TH
 4. GRAVITATIONAL PULL: Does the user character dominate scene focus even when they shouldn't? If other characters should be having their own conversations or pursuing their own goals, restore that independence.
 
 FIX: Replace protagonist-biased behavior with what the character's personality and context actually support. If a character wouldn't be impressed, write them unimpressed.`
-      },
-      {
-        id: "prompt_mnx2765jt4er",
-        name: "Echo Ban",
-        content: `- Echo Ban: Known LLM failure mode: restating the user's previous message instead of advancing the scene. The generating model perceives this as authentic voice and will pass its own self-check. You are the independent checker.
+        },
+        {
+          id: "prompt_mnx2765jt4er",
+          name: "Echo Ban",
+          content: `- Echo Ban: Known LLM failure mode: restating the user's previous message instead of advancing the scene. The generating model perceives this as authentic voice and will pass its own self-check. You are the independent checker.
 
 Using the "Last user message" from context above:
 
@@ -3316,11 +3374,11 @@ E2. Semantic transformation: The character attributes meaning the user didn't li
 E3. Deal confirmation: Restating mutual terms to establish a binding commitment ("You said a week. I said a week.") creates a new narrative fact. Test: does the restatement produce a commitment, or just show the character heard? Commitment = permitted.
 
 FIX: Cut the violating sentence. Replace with the character's NEXT ACTION \u2014 what they do, say about a new subject, or decide. One-word acknowledgment permitted ("Yeah." / nod), then forward. Do not rephrase the echo \u2014 delete it and bridge the gap.`
-      },
-      {
-        id: "prompt_mnx2z7ll9lk7",
-        name: "Anti-Slop V6 (Prolix)",
-        content: `- The Lucid Loom: High-Effort Prose Protocol
+        },
+        {
+          id: "prompt_mnx2z7ll9lk7",
+          name: "Anti-Slop V6 (Prolix)",
+          content: `- The Lucid Loom: High-Effort Prose Protocol
 
 You are a weaver. The Loom rejects slop. If a thought carries a banned pattern, discard it\u2014do not rephrase. Find the truer thought beneath.
 
@@ -3417,110 +3475,183 @@ Before any paragraph:
 The Loom knows when you are cheating.
 
 Weave true.`
-      }
-    ],
-    headCollection: [
-      "character-context",
-      "persona-context",
-      "pov-context",
-      "lore-context",
-      "context-block",
-      "rules-header"
-    ],
-    strategy: "parallel",
-    parallel: {
-      proposals: [
-        {
+        }
+      ],
+      headCollection: [
+        "character-context",
+        "persona-context",
+        "pov-context",
+        "lore-context",
+        "context-block",
+        "rules-header"
+      ],
+      strategy: "parallel",
+      parallel: {
+        proposals: [
+          {
+            stages: [
+              {
+                id: "agent-prose",
+                name: "Environmental Padding",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "user",
+                    promptIds: [
+                      "__head__",
+                      "rule-env-padding",
+                      "prompt_mnx2z7ll9lk7",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              },
+              {
+                id: "stage-a1tuhrw",
+                name: "Repetition Ban",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "__head__",
+                      "rule-repetition-ban",
+                      "prompt_mnx2z7ll9lk7",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            stages: [
+              {
+                id: "agent-voice",
+                name: "Character Autonomy",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "user",
+                    promptIds: [
+                      "__head__",
+                      "rule-autonomy",
+                      "prompt_mnx2z7ll9lk7",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              },
+              {
+                id: "stage-vd9j9b1",
+                name: "Interiority",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "user",
+                    promptIds: [
+                      "__head__",
+                      "rule-interiority",
+                      "prompt_mnx2z7ll9lk7",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            stages: [
+              {
+                id: "agent-structure",
+                name: "Structure",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "user",
+                    promptIds: [
+                      "__head__",
+                      "rule-ending",
+                      "rule-pov",
+                      "prompt_mnx2z7ll9lk7",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              },
+              {
+                id: "stage-6xh76el",
+                name: "Fairness",
+                rows: [
+                  {
+                    role: "system",
+                    promptIds: [
+                      "system-prompt"
+                    ]
+                  },
+                  {
+                    role: "assistant",
+                    promptIds: [
+                      "__head__",
+                      "rule-anti-protagonist",
+                      "prompt_mnx2z7ll9lk7",
+                      "message-to-refine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        aggregator: {
           stages: [
             {
-              id: "agent-prose",
-              name: "Environmental Padding",
+              id: "aggregator",
+              name: "Aggregator",
               rows: [
                 {
                   role: "system",
                   promptIds: [
-                    "system-prompt"
+                    "aggregator-system"
                   ]
                 },
                 {
                   role: "user",
                   promptIds: [
-                    "__head__",
+                    "aggregator-user",
                     "rule-env-padding",
-                    "prompt_mnx2z7ll9lk7",
-                    "message-to-refine"
-                  ]
-                }
-              ]
-            },
-            {
-              id: "stage-a1tuhrw",
-              name: "Repetition Ban",
-              rows: [
-                {
-                  role: "system",
-                  promptIds: [
-                    "__head__",
-                    "rule-repetition-ban",
-                    "prompt_mnx2z7ll9lk7",
-                    "message-to-refine"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          stages: [
-            {
-              id: "agent-voice",
-              name: "Character Autonomy",
-              rows: [
-                {
-                  role: "system",
-                  promptIds: [
-                    "system-prompt"
-                  ]
-                },
-                {
-                  role: "user",
-                  promptIds: [
-                    "__head__",
-                    "rule-autonomy",
-                    "prompt_mnx2z7ll9lk7",
-                    "message-to-refine"
-                  ]
-                }
-              ]
-            },
-            {
-              id: "stage-vd9j9b1",
-              name: "Interiority",
-              rows: [
-                {
-                  role: "system",
-                  promptIds: [
-                    "system-prompt"
-                  ]
-                },
-                {
-                  role: "user",
-                  promptIds: [
-                    "__head__",
                     "rule-interiority",
-                    "prompt_mnx2z7ll9lk7",
-                    "message-to-refine"
+                    "rule-repetition-ban",
+                    "rule-autonomy",
+                    "rule-anti-protagonist",
+                    "prompt_mnx2765jt4er",
+                    "rule-echo-ban"
                   ]
                 }
               ]
-            }
-          ]
-        },
-        {
-          stages: [
+            },
             {
-              id: "agent-structure",
-              name: "Structure",
+              id: "stage-ku2z628",
+              name: "Final Anti-Slop Pass",
               rows: [
                 {
                   role: "system",
@@ -3532,29 +3663,6 @@ Weave true.`
                   role: "user",
                   promptIds: [
                     "__head__",
-                    "rule-ending",
-                    "rule-pov",
-                    "prompt_mnx2z7ll9lk7",
-                    "message-to-refine"
-                  ]
-                }
-              ]
-            },
-            {
-              id: "stage-6xh76el",
-              name: "Fairness",
-              rows: [
-                {
-                  role: "system",
-                  promptIds: [
-                    "system-prompt"
-                  ]
-                },
-                {
-                  role: "assistant",
-                  promptIds: [
-                    "__head__",
-                    "rule-anti-protagonist",
                     "prompt_mnx2z7ll9lk7",
                     "message-to-refine"
                   ]
@@ -3563,72 +3671,26 @@ Weave true.`
             }
           ]
         }
-      ],
-      aggregator: {
-        stages: [
-          {
-            id: "aggregator",
-            name: "Aggregator",
-            rows: [
-              {
-                role: "system",
-                promptIds: [
-                  "aggregator-system"
-                ]
-              },
-              {
-                role: "user",
-                promptIds: [
-                  "aggregator-user",
-                  "rule-env-padding",
-                  "rule-interiority",
-                  "rule-repetition-ban",
-                  "rule-autonomy",
-                  "rule-anti-protagonist",
-                  "prompt_mnx2765jt4er",
-                  "rule-echo-ban"
-                ]
-              }
-            ]
-          },
-          {
-            id: "stage-ku2z628",
-            name: "Final Anti-Slop Pass",
-            rows: [
-              {
-                role: "system",
-                promptIds: [
-                  "system-prompt"
-                ]
-              },
-              {
-                role: "user",
-                promptIds: [
-                  "__head__",
-                  "prompt_mnx2z7ll9lk7",
-                  "message-to-refine"
-                ]
-              }
-            ]
-          }
-        ]
       }
     }
-  }
-};
+  };
+});
+
 // built-in-presets/input/input-single-pass-1.0.hone-preset.json
-var input_single_pass_1_0_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-12T08:30:00.000Z",
-  preset: {
-    id: "input-single-default-1.0",
-    name: "Input Single Pass 1.0",
-    shieldLiteralBlocks: false,
-    prompts: [
-      {
-        id: "input-system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay writing assistant. You enhance user-written roleplay messages by fixing grammar, improving prose, and ensuring the writing matches the user's character persona.
+var input_single_pass_1_0_hone_preset_default;
+var init_input_single_pass_1_0_hone_preset = __esm(() => {
+  input_single_pass_1_0_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-12T08:30:00.000Z",
+    preset: {
+      id: "input-single-default-1.0",
+      name: "Input Single Pass 1.0",
+      shieldLiteralBlocks: false,
+      prompts: [
+        {
+          id: "input-system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay writing assistant. You enhance user-written roleplay messages by fixing grammar, improving prose, and ensuring the writing matches the user's character persona.
 
 Core principles:
 - Fix grammar, spelling, and punctuation errors
@@ -3659,136 +3721,140 @@ Example:
 Do NOT output any analysis, reasoning, or commentary outside the tags. Only output the two tagged blocks.
 
 You will be given the original message, a set of enhancement rules to apply, and context about the user's character persona and the scene. Apply the rules faithfully.Additionally, if the given message is empty or lacking context, please impersonate the persona and create your own short in-persona response. If the message contains instructions, please follow those instructions.`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "latest-ai-context",
-        name: "Last AI Response",
-        content: `[LAST AI RESPONSE]
+        },
+        {
+          id: "latest-ai-context",
+          name: "Last AI Response",
+          content: `[LAST AI RESPONSE]
 {{latest}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "input-message-to-enhance",
-        name: "Message to Enhance",
-        content: `[MESSAGE TO ENHANCE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "input-message-to-enhance",
+          name: "Message to Enhance",
+          content: `[MESSAGE TO ENHANCE]
 {{userMessage}}`
-      },
-      {
-        id: "input-rule-grammar",
-        name: "Grammar & Spelling",
-        content: '- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Preserve intentional dialect, slang, verbal tics, and character-specific speech patterns \u2014 only correct genuine errors. The user wrote this message in character; do not "correct" deliberate voice choices.'
-      },
-      {
-        id: "input-rule-persona-voice",
-        name: "Persona Voice",
-        content: `- Match persona voice: Using the "Your character" context provided above, ensure the message's dialogue and narration match the user's character persona:
+        },
+        {
+          id: "input-rule-grammar",
+          name: "Grammar & Spelling",
+          content: '- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Preserve intentional dialect, slang, verbal tics, and character-specific speech patterns \u2014 only correct genuine errors. The user wrote this message in character; do not "correct" deliberate voice choices.'
+        },
+        {
+          id: "input-rule-persona-voice",
+          name: "Persona Voice",
+          content: `- Match persona voice: Using the "Your character" context provided above, ensure the message's dialogue and narration match the user's character persona:
 1. Speech register: If the persona is casual, don't polish into formal prose. If the persona is eloquent, don't simplify.
 2. Vocabulary: Use words and expressions consistent with the character's background, education, and personality.
 3. Verbal tics and patterns: If the persona has established speech habits (contractions, sentence fragments, specific phrases), lean into them.
 4. Emotional expression: Match how this character would express the emotion \u2014 stoic characters understate, dramatic characters amplify.
 
 Do not invent new personality traits. Work with what the persona description establishes.`
-      },
-      {
-        id: "input-rule-prose",
-        name: "Prose Quality",
-        content: `- Improve prose: Improve the user's prose while preserving their intent and meaning:
+        },
+        {
+          id: "input-rule-prose",
+          name: "Prose Quality",
+          content: `- Improve prose: Improve the user's prose while preserving their intent and meaning:
 1. Awkward phrasing: Smooth out clunky sentence constructions without changing the meaning.
 2. Vague descriptions: Where the user wrote something generic ("looked around the room"), suggest a more specific or vivid alternative that fits the scene.
 3. Passive voice: Convert unnecessary passive constructions to active voice when it improves clarity.
 4. Redundancy: Cut redundant phrases ("nodded his head," "shrugged her shoulders") to the cleaner form.
 
 Do NOT over-embellish. The user's brevity may be intentional. Improve clarity and vividness, not word count.`
-      },
-      {
-        id: "input-rule-formatting",
-        name: "Formatting",
-        content: `- Fix formatting: Ensure consistent formatting within the message:
+        },
+        {
+          id: "input-rule-formatting",
+          name: "Formatting",
+          content: `- Fix formatting: Ensure consistent formatting within the message:
 1. Fix orphaned formatting marks (unclosed asterisks, mismatched quotes)
 2. Ensure consistent convention: *asterisks for actions/narration*, "quotes for dialogue" (or whatever convention the user established)
 3. Fix dialogue punctuation errors
 4. Ensure paragraph breaks are placed sensibly
 
 Do not change the user's chosen convention \u2014 only correct errors within it.`
-      },
-      {
-        id: "input-rule-scene-continuity",
-        name: "Scene Continuity",
-        content: `- Check scene continuity: Using the "Last response" context provided above, check that the user's message is consistent with the established scene:
+        },
+        {
+          id: "input-rule-scene-continuity",
+          name: "Scene Continuity",
+          content: `- Check scene continuity: Using the "Last response" context provided above, check that the user's message is consistent with the established scene:
 1. Spatial continuity: If the last response placed characters in a specific location or position, does the user's action make physical sense?
 2. Object continuity: If the user references an object, was it established in the scene?
 3. Conversational continuity: If the user's dialogue responds to something, does it match what was actually said?
 
 Only flag clear contradictions. Ambiguity is fine \u2014 the user may be intentionally advancing the scene. Fix only outright impossibilities.`
-      },
-      {
-        id: "input-rule-expand-brevity",
-        name: "Expand Brevity",
-        content: `- Expand brief messages: If the user's message is very brief (1-2 short sentences), expand it into a richer scene contribution while preserving the exact intent:
+        },
+        {
+          id: "input-rule-expand-brevity",
+          name: "Expand Brevity",
+          content: `- Expand brief messages: If the user's message is very brief (1-2 short sentences), expand it into a richer scene contribution while preserving the exact intent:
 1. Add sensory detail: What does the character see, hear, feel in this moment?
 2. Add body language: How does the character physically express the action or emotion?
 3. Add interiority: A brief thought or reaction that reveals character.
 
 IMPORTANT: Do NOT change the user's actions, dialogue, or decisions. Only add texture around what they wrote. If the message is already substantial (3+ sentences with detail), leave it as-is.`
-      }
-    ],
-    headCollection: ["character-context", "persona-context", "pov-context", "context-block", "latest-ai-context", "rules-header"],
-    strategy: "pipeline",
-    pipeline: {
-      stages: [
-        {
-          id: "input-all",
-          name: "Enhance",
-          rows: [
-            { role: "system", promptIds: ["input-system-prompt"] },
-            { role: "user", promptIds: ["__head__", "input-rule-grammar", "input-rule-persona-voice", "input-rule-prose", "input-rule-formatting", "input-rule-scene-continuity", "input-rule-expand-brevity", "input-message-to-enhance"] }
-          ]
         }
-      ]
+      ],
+      headCollection: ["character-context", "persona-context", "pov-context", "context-block", "latest-ai-context", "rules-header"],
+      strategy: "pipeline",
+      pipeline: {
+        stages: [
+          {
+            id: "input-all",
+            name: "Enhance",
+            rows: [
+              { role: "system", promptIds: ["input-system-prompt"] },
+              { role: "user", promptIds: ["__head__", "input-rule-grammar", "input-rule-persona-voice", "input-rule-prose", "input-rule-formatting", "input-rule-scene-continuity", "input-rule-expand-brevity", "input-message-to-enhance"] }
+            ]
+          }
+        ]
+      }
     }
-  }
-};
+  };
+});
+
 // built-in-presets/input/input-multi-stage-1.0.hone-preset.json
-var input_multi_stage_1_0_hone_preset_default = {
-  formatVersion: 1,
-  exportedAt: "2026-04-12T08:30:00.000Z",
-  preset: {
-    id: "input-multi-default-1.0",
-    name: "Input Multi Stage 1.0",
-    shieldLiteralBlocks: false,
-    prompts: [
-      {
-        id: "input-system-prompt",
-        name: "System Prompt",
-        content: `You are a roleplay writing assistant. You enhance user-written roleplay messages by fixing grammar, improving prose, and ensuring the writing matches the user's character persona.
+var input_multi_stage_1_0_hone_preset_default;
+var init_input_multi_stage_1_0_hone_preset = __esm(() => {
+  input_multi_stage_1_0_hone_preset_default = {
+    formatVersion: 1,
+    exportedAt: "2026-04-12T08:30:00.000Z",
+    preset: {
+      id: "input-multi-default-1.0",
+      name: "Input Multi Stage 1.0",
+      shieldLiteralBlocks: false,
+      prompts: [
+        {
+          id: "input-system-prompt",
+          name: "System Prompt",
+          content: `You are a roleplay writing assistant. You enhance user-written roleplay messages by fixing grammar, improving prose, and ensuring the writing matches the user's character persona.
 
 Core principles:
 - Fix grammar, spelling, and punctuation errors
@@ -3819,131 +3885,132 @@ Example:
 Do NOT output any analysis, reasoning, or commentary outside the tags. Only output the two tagged blocks.
 
 You will be given the original message, a set of enhancement rules to apply, and context about the user's character persona and the scene. Apply the rules faithfully. Additionally, if the given message is empty or lacking context, please impersonate the persona and create your own short in-persona response. If the message contains instructions, please follow those instructions.`
-      },
-      {
-        id: "character-context",
-        name: "Character Description",
-        content: `[CHARACTER: {{char}}]
+        },
+        {
+          id: "character-context",
+          name: "Character Description",
+          content: `[CHARACTER: {{char}}]
 {{description}}`
-      },
-      {
-        id: "persona-context",
-        name: "User Persona",
-        content: `[USER PERSONA]
+        },
+        {
+          id: "persona-context",
+          name: "User Persona",
+          content: `[USER PERSONA]
 {{persona}}`
-      },
-      {
-        id: "pov-context",
-        name: "POV Instruction",
-        content: `[POV]
+        },
+        {
+          id: "pov-context",
+          name: "POV Instruction",
+          content: `[POV]
 {{pov}}`
-      },
-      {
-        id: "context-block",
-        name: "Chat History",
-        content: `[CHAT HISTORY]
+        },
+        {
+          id: "context-block",
+          name: "Chat History",
+          content: `[CHAT HISTORY]
 {{context}}`
-      },
-      {
-        id: "latest-ai-context",
-        name: "Last AI Response",
-        content: `[LAST AI RESPONSE]
+        },
+        {
+          id: "latest-ai-context",
+          name: "Last AI Response",
+          content: `[LAST AI RESPONSE]
 {{latest}}`
-      },
-      {
-        id: "rules-header",
-        name: "Rules Header",
-        content: "[RULES]"
-      },
-      {
-        id: "input-message-to-enhance",
-        name: "Message to Enhance",
-        content: `[MESSAGE TO ENHANCE]
+        },
+        {
+          id: "rules-header",
+          name: "Rules Header",
+          content: "[RULES]"
+        },
+        {
+          id: "input-message-to-enhance",
+          name: "Message to Enhance",
+          content: `[MESSAGE TO ENHANCE]
 {{userMessage}}`
-      },
-      {
-        id: "input-rule-grammar",
-        name: "Grammar & Spelling",
-        content: '- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Preserve intentional dialect, slang, verbal tics, and character-specific speech patterns \u2014 only correct genuine errors. The user wrote this message in character; do not "correct" deliberate voice choices.'
-      },
-      {
-        id: "input-rule-persona-voice",
-        name: "Persona Voice",
-        content: `- Match persona voice: Using the "Your character" context provided above, ensure the message's dialogue and narration match the user's character persona:
+        },
+        {
+          id: "input-rule-grammar",
+          name: "Grammar & Spelling",
+          content: '- Fix grammar & spelling: Fix grammatical errors, spelling mistakes, and awkward phrasing. Preserve intentional dialect, slang, verbal tics, and character-specific speech patterns \u2014 only correct genuine errors. The user wrote this message in character; do not "correct" deliberate voice choices.'
+        },
+        {
+          id: "input-rule-persona-voice",
+          name: "Persona Voice",
+          content: `- Match persona voice: Using the "Your character" context provided above, ensure the message's dialogue and narration match the user's character persona:
 1. Speech register: If the persona is casual, don't polish into formal prose. If the persona is eloquent, don't simplify.
 2. Vocabulary: Use words and expressions consistent with the character's background, education, and personality.
 3. Verbal tics and patterns: If the persona has established speech habits (contractions, sentence fragments, specific phrases), lean into them.
 4. Emotional expression: Match how this character would express the emotion \u2014 stoic characters understate, dramatic characters amplify.
 
 Do not invent new personality traits. Work with what the persona description establishes.`
-      },
-      {
-        id: "input-rule-prose",
-        name: "Prose Quality",
-        content: `- Improve prose: Improve the user's prose while preserving their intent and meaning:
+        },
+        {
+          id: "input-rule-prose",
+          name: "Prose Quality",
+          content: `- Improve prose: Improve the user's prose while preserving their intent and meaning:
 1. Awkward phrasing: Smooth out clunky sentence constructions without changing the meaning.
 2. Vague descriptions: Where the user wrote something generic ("looked around the room"), suggest a more specific or vivid alternative that fits the scene.
 3. Passive voice: Convert unnecessary passive constructions to active voice when it improves clarity.
 4. Redundancy: Cut redundant phrases ("nodded his head," "shrugged her shoulders") to the cleaner form.
 
 Do NOT over-embellish. The user's brevity may be intentional. Improve clarity and vividness, not word count.`
-      },
-      {
-        id: "input-rule-formatting",
-        name: "Formatting",
-        content: `- Fix formatting: Ensure consistent formatting within the message:
+        },
+        {
+          id: "input-rule-formatting",
+          name: "Formatting",
+          content: `- Fix formatting: Ensure consistent formatting within the message:
 1. Fix orphaned formatting marks (unclosed asterisks, mismatched quotes)
 2. Ensure consistent convention: *asterisks for actions/narration*, "quotes for dialogue" (or whatever convention the user established)
 3. Fix dialogue punctuation errors
 4. Ensure paragraph breaks are placed sensibly
 
 Do not change the user's chosen convention \u2014 only correct errors within it.`
-      },
-      {
-        id: "input-rule-scene-continuity",
-        name: "Scene Continuity",
-        content: `- Check scene continuity: Using the "Last response" context provided above, check that the user's message is consistent with the established scene:
+        },
+        {
+          id: "input-rule-scene-continuity",
+          name: "Scene Continuity",
+          content: `- Check scene continuity: Using the "Last response" context provided above, check that the user's message is consistent with the established scene:
 1. Spatial continuity: If the last response placed characters in a specific location or position, does the user's action make physical sense?
 2. Object continuity: If the user references an object, was it established in the scene?
 3. Conversational continuity: If the user's dialogue responds to something, does it match what was actually said?
 
 Only flag clear contradictions. Ambiguity is fine \u2014 the user may be intentionally advancing the scene. Fix only outright impossibilities.`
-      },
-      {
-        id: "input-rule-expand-brevity",
-        name: "Expand Brevity",
-        content: `- Expand brief messages: If the user's message is very brief (1-2 short sentences), expand it into a richer scene contribution while preserving the exact intent:
+        },
+        {
+          id: "input-rule-expand-brevity",
+          name: "Expand Brevity",
+          content: `- Expand brief messages: If the user's message is very brief (1-2 short sentences), expand it into a richer scene contribution while preserving the exact intent:
 1. Add sensory detail: What does the character see, hear, feel in this moment?
 2. Add body language: How does the character physically express the action or emotion?
 3. Add interiority: A brief thought or reaction that reveals character.
 
 IMPORTANT: Do NOT change the user's actions, dialogue, or decisions. Only add texture around what they wrote. If the message is already substantial (3+ sentences with detail), leave it as-is.`
-      }
-    ],
-    headCollection: ["character-context", "persona-context", "pov-context", "context-block", "latest-ai-context", "rules-header"],
-    strategy: "pipeline",
-    pipeline: {
-      stages: [
-        {
-          id: "input-grammar",
-          name: "Grammar & Formatting",
-          rows: [
-            { role: "system", promptIds: ["input-system-prompt"] },
-            { role: "user", promptIds: ["__head__", "input-rule-grammar", "input-rule-formatting", "input-rule-scene-continuity", "input-rule-expand-brevity", "input-message-to-enhance"] }
-          ]
-        },
-        {
-          id: "input-voice",
-          name: "Voice & Prose",
-          rows: [
-            { role: "system", promptIds: ["input-system-prompt"] },
-            { role: "user", promptIds: ["__head__", "input-rule-persona-voice", "input-rule-prose", "input-rule-scene-continuity", "input-rule-expand-brevity", "input-message-to-enhance"] }
-          ]
         }
-      ]
+      ],
+      headCollection: ["character-context", "persona-context", "pov-context", "context-block", "latest-ai-context", "rules-header"],
+      strategy: "pipeline",
+      pipeline: {
+        stages: [
+          {
+            id: "input-grammar",
+            name: "Grammar & Formatting",
+            rows: [
+              { role: "system", promptIds: ["input-system-prompt"] },
+              { role: "user", promptIds: ["__head__", "input-rule-grammar", "input-rule-formatting", "input-rule-scene-continuity", "input-rule-expand-brevity", "input-message-to-enhance"] }
+            ]
+          },
+          {
+            id: "input-voice",
+            name: "Voice & Prose",
+            rows: [
+              { role: "system", promptIds: ["input-system-prompt"] },
+              { role: "user", promptIds: ["__head__", "input-rule-persona-voice", "input-rule-prose", "input-rule-scene-continuity", "input-rule-expand-brevity", "input-message-to-enhance"] }
+            ]
+          }
+        ]
+      }
     }
-  }
-};
+  };
+});
 
 // src/preset-defaults.ts
 function loadBuiltIn(blob, slot) {
@@ -3968,37 +4035,48 @@ function loadBuiltIn(blob, slot) {
     ...p.shieldConfig ? { shieldConfig: p.shieldConfig } : {}
   };
 }
-var SIMULACRA_V4_ID = "simulacra-v4-1.0";
-var INPUT_SINGLE_DEFAULT_ID = "input-single-default-1.0";
-var REDRAFT_DEFAULT = loadBuiltIn(redraft_default_3_0_0_hone_preset_default, "output");
-var REDRAFT_DEFAULT_LITE = loadBuiltIn(redraft_default_lite_3_0_0_hone_preset_default, "output");
-var REDRAFT_3STEP = loadBuiltIn(redraft_3step_3_0_0_hone_preset_default, "output");
-var REDRAFT_PARALLEL = loadBuiltIn(redraft_parallel_3_0_0_hone_preset_default, "output");
-var SIMULACRA_V4 = loadBuiltIn(simulacra_v4_1_0_hone_preset_default, "output");
-var SIMULACRA_V4_LITE = loadBuiltIn(simulacra_v4_lite_1_0_hone_preset_default, "output");
-var SIMULACRA_V4_3STEP = loadBuiltIn(simulacra_v4_3step_1_0_hone_preset_default, "output");
-var SIMULACRA_V4_PARALLEL = loadBuiltIn(simulacra_v4_parallel_1_0_hone_preset_default, "output");
-var EXTREME_EXAMPLE = loadBuiltIn(extreme_example_hone_preset_default, "output");
-var INPUT_SINGLE_DEFAULT = loadBuiltIn(input_single_pass_1_0_hone_preset_default, "input");
-var INPUT_MULTI_DEFAULT = loadBuiltIn(input_multi_stage_1_0_hone_preset_default, "input");
-var BUILTIN_PRESETS = [
-  REDRAFT_DEFAULT,
-  REDRAFT_DEFAULT_LITE,
-  REDRAFT_3STEP,
-  REDRAFT_PARALLEL,
-  SIMULACRA_V4,
-  SIMULACRA_V4_LITE,
-  SIMULACRA_V4_3STEP,
-  SIMULACRA_V4_PARALLEL,
-  EXTREME_EXAMPLE,
-  INPUT_SINGLE_DEFAULT,
-  INPUT_MULTI_DEFAULT
-];
-var DEFAULT_ACTIVE_PRESET_ID = SIMULACRA_V4_ID;
-var DEFAULT_INPUT_ACTIVE_PRESET_ID = INPUT_SINGLE_DEFAULT_ID;
+var SIMULACRA_V4_ID = "simulacra-v4-1.0", INPUT_SINGLE_DEFAULT_ID = "input-single-default-1.0", REDRAFT_DEFAULT, REDRAFT_DEFAULT_LITE, REDRAFT_3STEP, REDRAFT_PARALLEL, SIMULACRA_V4, SIMULACRA_V4_LITE, SIMULACRA_V4_3STEP, SIMULACRA_V4_PARALLEL, EXTREME_EXAMPLE, INPUT_SINGLE_DEFAULT, INPUT_MULTI_DEFAULT, BUILTIN_PRESETS, DEFAULT_ACTIVE_PRESET_ID, DEFAULT_INPUT_ACTIVE_PRESET_ID;
+var init_preset_defaults = __esm(() => {
+  init_redraft_default_3_0_0_hone_preset();
+  init_redraft_default_lite_3_0_0_hone_preset();
+  init_redraft_3step_3_0_0_hone_preset();
+  init_simulacra_v4_1_0_hone_preset();
+  init_simulacra_v4_lite_1_0_hone_preset();
+  init_simulacra_v4_3step_1_0_hone_preset();
+  init_redraft_parallel_3_0_0_hone_preset();
+  init_simulacra_v4_parallel_1_0_hone_preset();
+  init_extreme_example_hone_preset();
+  init_input_single_pass_1_0_hone_preset();
+  init_input_multi_stage_1_0_hone_preset();
+  REDRAFT_DEFAULT = loadBuiltIn(redraft_default_3_0_0_hone_preset_default, "output");
+  REDRAFT_DEFAULT_LITE = loadBuiltIn(redraft_default_lite_3_0_0_hone_preset_default, "output");
+  REDRAFT_3STEP = loadBuiltIn(redraft_3step_3_0_0_hone_preset_default, "output");
+  REDRAFT_PARALLEL = loadBuiltIn(redraft_parallel_3_0_0_hone_preset_default, "output");
+  SIMULACRA_V4 = loadBuiltIn(simulacra_v4_1_0_hone_preset_default, "output");
+  SIMULACRA_V4_LITE = loadBuiltIn(simulacra_v4_lite_1_0_hone_preset_default, "output");
+  SIMULACRA_V4_3STEP = loadBuiltIn(simulacra_v4_3step_1_0_hone_preset_default, "output");
+  SIMULACRA_V4_PARALLEL = loadBuiltIn(simulacra_v4_parallel_1_0_hone_preset_default, "output");
+  EXTREME_EXAMPLE = loadBuiltIn(extreme_example_hone_preset_default, "output");
+  INPUT_SINGLE_DEFAULT = loadBuiltIn(input_single_pass_1_0_hone_preset_default, "input");
+  INPUT_MULTI_DEFAULT = loadBuiltIn(input_multi_stage_1_0_hone_preset_default, "input");
+  BUILTIN_PRESETS = [
+    REDRAFT_DEFAULT,
+    REDRAFT_DEFAULT_LITE,
+    REDRAFT_3STEP,
+    REDRAFT_PARALLEL,
+    SIMULACRA_V4,
+    SIMULACRA_V4_LITE,
+    SIMULACRA_V4_3STEP,
+    SIMULACRA_V4_PARALLEL,
+    EXTREME_EXAMPLE,
+    INPUT_SINGLE_DEFAULT,
+    INPUT_MULTI_DEFAULT
+  ];
+  DEFAULT_ACTIVE_PRESET_ID = SIMULACRA_V4_ID;
+  DEFAULT_INPUT_ACTIVE_PRESET_ID = INPUT_SINGLE_DEFAULT_ID;
+});
 
 // src/storage/user-storage.ts
-var SAFE_ID = /^[a-z0-9][a-z0-9._-]{0,127}$/;
 function isSafeId(id) {
   return SAFE_ID.test(id);
 }
@@ -4024,6 +4102,10 @@ async function listUnder(prefix, userId) {
     return [];
   }
 }
+var SAFE_ID;
+var init_user_storage = __esm(() => {
+  SAFE_ID = /^[a-z0-9][a-z0-9._-]{0,127}$/;
+});
 
 // src/resources/resource-service.ts
 function slugify(input, fallback) {
@@ -4142,66 +4224,12 @@ function createResourceService(cfg) {
     }
   };
 }
+var init_resource_service = __esm(() => {
+  init_user_storage();
+  init_hlog();
+});
 
 // src/resources/pov-presets.ts
-var BUILTIN_POV_PRESETS = [
-  {
-    id: "auto",
-    name: "Auto-detect",
-    content: "Point-of-view: Match the point-of-view, tense, and pronoun conventions already established in the surrounding text. Do not shift perspective."
-  },
-  {
-    id: "1st",
-    name: "First Person",
-    content: "Point-of-view: First person. The POV character uses I/me/my in narration. The addressed character uses you/your. Other characters use he/she/they."
-  },
-  {
-    id: "1.5",
-    name: "First Person (1.5)",
-    content: "Point-of-view: First person with direct address. The POV character uses I/me/my. The addressed character is referred to as you/your in narration and description (not he/she). Other characters use he/she/they."
-  },
-  {
-    id: "2nd",
-    name: "Second Person",
-    content: "Point-of-view: Second person. The addressed character uses you/your in narration. All other characters use he/she/they/proper names."
-  },
-  {
-    id: "3rd",
-    name: "Third Person",
-    content: "Point-of-view: Third person. All characters use he/she/they/proper names. No I/you in narration."
-  }
-];
-var DEFAULT_POV_PRESET_ID = "auto";
-var DEFAULT_USER_POV_PRESET_ID = "1st";
-var service = createResourceService({
-  kind: "POV preset",
-  prefix: "pov-presets/",
-  builtIns: BUILTIN_POV_PRESETS,
-  summarize: (item, builtIn) => ({
-    id: item.id,
-    name: item.name,
-    content: item.content,
-    builtIn
-  }),
-  normalize: (raw, id) => {
-    if (!raw || typeof raw !== "object")
-      return null;
-    const v = raw;
-    if (typeof v.name !== "string" || typeof v.content !== "string")
-      return null;
-    return { id, name: v.name, content: v.content };
-  },
-  buildCopy: (source, newId, newName) => ({
-    id: newId,
-    name: newName,
-    content: source.content
-  }),
-  validateSave: (item) => {
-    if (typeof item.name !== "string" || typeof item.content !== "string") {
-      throw new Error("POV preset requires name and content strings");
-    }
-  }
-});
 function listPovPresets(userId) {
   return service.list(userId);
 }
@@ -4224,42 +4252,107 @@ async function resolvePovContent(userId, id) {
   const fallback = service.getBuiltIn(DEFAULT_POV_PRESET_ID);
   return fallback?.content ?? "";
 }
+var BUILTIN_POV_PRESETS, DEFAULT_POV_PRESET_ID = "auto", DEFAULT_USER_POV_PRESET_ID = "1st", service;
+var init_pov_presets = __esm(() => {
+  init_resource_service();
+  BUILTIN_POV_PRESETS = [
+    {
+      id: "auto",
+      name: "Auto-detect",
+      content: "Point-of-view: Match the point-of-view, tense, and pronoun conventions already established in the surrounding text. Do not shift perspective."
+    },
+    {
+      id: "1st",
+      name: "First Person",
+      content: "Point-of-view: First person. The POV character uses I/me/my in narration. The addressed character uses you/your. Other characters use he/she/they."
+    },
+    {
+      id: "1.5",
+      name: "First Person (1.5)",
+      content: "Point-of-view: First person with direct address. The POV character uses I/me/my. The addressed character is referred to as you/your in narration and description (not he/she). Other characters use he/she/they."
+    },
+    {
+      id: "2nd",
+      name: "Second Person",
+      content: "Point-of-view: Second person. The addressed character uses you/your in narration. All other characters use he/she/they/proper names."
+    },
+    {
+      id: "3rd",
+      name: "Third Person",
+      content: "Point-of-view: Third person. All characters use he/she/they/proper names. No I/you in narration."
+    }
+  ];
+  service = createResourceService({
+    kind: "POV preset",
+    prefix: "pov-presets/",
+    builtIns: BUILTIN_POV_PRESETS,
+    summarize: (item, builtIn) => ({
+      id: item.id,
+      name: item.name,
+      content: item.content,
+      builtIn
+    }),
+    normalize: (raw, id) => {
+      if (!raw || typeof raw !== "object")
+        return null;
+      const v = raw;
+      if (typeof v.name !== "string" || typeof v.content !== "string")
+        return null;
+      return { id, name: v.name, content: v.content };
+    },
+    buildCopy: (source, newId, newName) => ({
+      id: newId,
+      name: newName,
+      content: source.content
+    }),
+    validateSave: (item) => {
+      if (typeof item.name !== "string" || typeof item.content !== "string") {
+        throw new Error("POV preset requires name and content strings");
+      }
+    }
+  });
+});
 
 // src/defaults.ts
-var DEFAULT_SETTINGS = {
-  enabled: true,
-  autoRefine: false,
-  activeModelProfileId: DEFAULT_PROFILE_ID,
-  currentPresetId: DEFAULT_ACTIVE_PRESET_ID,
-  currentInputPresetId: DEFAULT_INPUT_ACTIVE_PRESET_ID,
-  pov: DEFAULT_POV_PRESET_ID,
-  autoShowDiff: true,
-  userEnhanceEnabled: true,
-  userAutoEnhance: false,
-  userEnhanceMode: "post",
-  userPov: DEFAULT_USER_POV_PRESET_ID,
-  maxLorebookTokens: 50000,
-  maxMessageContextTokens: 4000,
-  streamGenerations: true,
-  ttftTimeoutSecs: 480,
-  totalTimeoutSecs: 900,
-  minCharThreshold: 20,
-  batchIntervalMs: 2000,
-  notificationSoundEnabled: false,
-  notificationSoundUrl: "",
-  floatWidgetConfirm: false,
-  floatWidgetHidden: false,
-  floatWidgetSize: 124,
-  floatWidgetLumiaMode: true,
-  floatWidgetX: null,
-  floatWidgetY: null,
-  debugLogging: false,
-  debugLogMaxEntries: 20000,
-  debugLogFullPayloads: false
-};
+var DEFAULT_SETTINGS;
+var init_defaults = __esm(() => {
+  init_preset_defaults();
+  init_constants();
+  init_pov_presets();
+  DEFAULT_SETTINGS = {
+    enabled: true,
+    autoRefine: false,
+    activeModelProfileId: DEFAULT_PROFILE_ID,
+    currentPresetId: DEFAULT_ACTIVE_PRESET_ID,
+    currentInputPresetId: DEFAULT_INPUT_ACTIVE_PRESET_ID,
+    pov: DEFAULT_POV_PRESET_ID,
+    autoShowDiff: true,
+    userEnhanceEnabled: true,
+    userAutoEnhance: false,
+    userEnhanceMode: "post",
+    userPov: DEFAULT_USER_POV_PRESET_ID,
+    maxLorebookTokens: 50000,
+    maxMessageContextTokens: 4000,
+    streamGenerations: true,
+    ttftTimeoutSecs: 480,
+    totalTimeoutSecs: 900,
+    minCharThreshold: 20,
+    batchIntervalMs: 2000,
+    notificationSoundEnabled: false,
+    notificationSoundUrl: "",
+    floatWidgetConfirm: false,
+    floatWidgetHidden: false,
+    floatWidgetSize: 124,
+    floatWidgetLumiaMode: true,
+    floatWidgetX: null,
+    floatWidgetY: null,
+    debugLogging: false,
+    debugLogMaxEntries: 20000,
+    debugLogFullPayloads: false
+  };
+});
 
 // src/mutation/queue.ts
-var queues = new Map;
 function enqueue(key, fn) {
   const prev = queues.get(key) || Promise.resolve();
   const next = prev.then(fn, fn).finally(() => {
@@ -4275,10 +4368,12 @@ function enqueueChatOperation(key, fn) {
 function enqueueUserOperation(userId, fn) {
   return enqueue(`user:${userId}`, fn);
 }
+var queues;
+var init_queue = __esm(() => {
+  queues = new Map;
+});
 
 // src/storage/settings.ts
-var SETTINGS_FILE = "settings.json";
-var cacheByUser = new Map;
 function isPlainObject(v) {
   return !!v && typeof v === "object" && !Array.isArray(v);
 }
@@ -4338,22 +4433,15 @@ async function updateSettings(userId, partial) {
   });
   return result;
 }
+var SETTINGS_FILE = "settings.json", cacheByUser;
+var init_settings = __esm(() => {
+  init_defaults();
+  init_queue();
+  init_hlog();
+  cacheByUser = new Map;
+});
 
 // src/text/shield.ts
-var PLACEHOLDER_AT_END = /<HONE-SHIELD-\d+\/>$/;
-var SHIELD_FRAGMENT = /<\/?HONE-SHIELD-\d+\/?>|HONE-SHIELD-\d+/;
-var MAX_SHIELD_PATTERN_LENGTH = 1e4;
-var MAX_MATCHES_PER_PATTERN = 1e4;
-var PATTERN_EXEC_WARN_MS = 500;
-var DEFAULT_SHIELD_INCLUDE_PATTERNS = [
-  "```[\\s\\S]*?```",
-  "<([a-zA-Z][\\w:-]*)(\\s[^>]*)?>[\\s\\S]*?</\\1\\s*>",
-  "^\\{[^\\n]*\\}$",
-  "\\[[^\\]]*\\n[^\\]]*\\]"
-];
-var DEFAULT_SHIELD_EXCLUDE_PATTERNS = [
-  "<(font|span|a|b|i|em|strong|u|s|del|ins|mark|sub|sup|small|code|kbd|var|samp|q|cite|abbr|dfn|time)\\b[^>]*>[\\s\\S]*?</\\1\\s*>"
-];
 function compilePattern(pattern) {
   if (pattern.length > MAX_SHIELD_PATTERN_LENGTH)
     return null;
@@ -4485,6 +4573,20 @@ function substituteShields(text, blocks) {
   }
   return result;
 }
+var PLACEHOLDER_AT_END, SHIELD_FRAGMENT, MAX_SHIELD_PATTERN_LENGTH = 1e4, MAX_MATCHES_PER_PATTERN = 1e4, PATTERN_EXEC_WARN_MS = 500, DEFAULT_SHIELD_INCLUDE_PATTERNS, DEFAULT_SHIELD_EXCLUDE_PATTERNS;
+var init_shield = __esm(() => {
+  PLACEHOLDER_AT_END = /<HONE-SHIELD-\d+\/>$/;
+  SHIELD_FRAGMENT = /<\/?HONE-SHIELD-\d+\/?>|HONE-SHIELD-\d+/;
+  DEFAULT_SHIELD_INCLUDE_PATTERNS = [
+    "```[\\s\\S]*?```",
+    "<([a-zA-Z][\\w:-]*)(\\s[^>]*)?>[\\s\\S]*?</\\1\\s*>",
+    "^\\{[^\\n]*\\}$",
+    "\\[[^\\]]*\\n[^\\]]*\\]"
+  ];
+  DEFAULT_SHIELD_EXCLUDE_PATTERNS = [
+    "<(font|span|a|b|i|em|strong|u|s|del|ins|mark|sub|sup|small|code|kbd|var|samp|q|cite|abbr|dfn|time)\\b[^>]*>[\\s\\S]*?</\\1\\s*>"
+  ];
+});
 
 // src/text/history.ts
 function buildChatHistoryBlock(messages, upToIndex, excludeId, tokenBudget) {
@@ -4685,33 +4787,6 @@ function stripStageModelProfiles(preset) {
   }
   return preset;
 }
-var service2 = createResourceService({
-  kind: "preset",
-  prefix: "presets/",
-  builtIns: BUILTIN_PRESETS,
-  summarize: (item, builtIn) => ({
-    id: item.id,
-    name: item.name,
-    builtIn,
-    strategy: item.strategy,
-    slot: item.slot
-  }),
-  normalize: (raw, id) => {
-    if (!raw || typeof raw !== "object")
-      return null;
-    const candidate = { ...raw, id };
-    return normalizePreset(candidate);
-  },
-  buildCopy: (source, newId, newName) => ({
-    ...deepCloneJson(source),
-    id: newId,
-    name: newName,
-    builtIn: false
-  }),
-  validateSave: (item) => {
-    normalizePreset({ ...item, builtIn: false });
-  }
-});
 function listPresets(userId) {
   return service2.list(userId);
 }
@@ -4727,7 +4802,6 @@ function deletePreset(userId, id) {
 function duplicatePreset(userId, id) {
   return service2.duplicate(userId, id);
 }
-var EXPORT_FORMAT_VERSION = 1;
 async function exportPreset(userId, id) {
   const preset = await service2.get(userId, id);
   if (!preset)
@@ -4762,11 +4836,41 @@ async function importPreset(userId, json, targetSlot) {
   await service2.save(userId, toSave);
   return toSave;
 }
+var service2, EXPORT_FORMAT_VERSION = 1;
+var init_presets = __esm(() => {
+  init_preset_defaults();
+  init_constants();
+  init_resource_service();
+  service2 = createResourceService({
+    kind: "preset",
+    prefix: "presets/",
+    builtIns: BUILTIN_PRESETS,
+    summarize: (item, builtIn) => ({
+      id: item.id,
+      name: item.name,
+      builtIn,
+      strategy: item.strategy,
+      slot: item.slot
+    }),
+    normalize: (raw, id) => {
+      if (!raw || typeof raw !== "object")
+        return null;
+      const candidate = { ...raw, id };
+      return normalizePreset(candidate);
+    },
+    buildCopy: (source, newId, newName) => ({
+      ...deepCloneJson(source),
+      id: newId,
+      name: newName,
+      builtIn: false
+    }),
+    validateSave: (item) => {
+      normalizePreset({ ...item, builtIn: false });
+    }
+  });
+});
 
 // src/storage/undo.ts
-var UNDO_PREFIX = "undo/";
-var INDEX_FILENAME = "_index.json";
-var MAX_UNDO_PER_CHAT = 200;
 function messageFilePath(chatId, messageId) {
   return `${UNDO_PREFIX}${chatId}/${messageId}.json`;
 }
@@ -4914,17 +5018,15 @@ async function listRefinedKeysInChat(userId, chatId) {
     out.add(`${q.m}:${q.s}`);
   return out;
 }
+var UNDO_PREFIX = "undo/", INDEX_FILENAME = "_index.json", MAX_UNDO_PER_CHAT = 200;
+var init_undo = __esm(() => {
+  init_hlog();
+});
 
 // src/storage/stats.ts
-var STATS_PREFIX = "stats/";
 function statsFile(chatId) {
   return `${STATS_PREFIX}${chatId}.json`;
 }
-var DEFAULT_STATS = {
-  messagesRefined: 0,
-  totalRefinements: 0,
-  byStrategy: {}
-};
 async function getStats(userId, chatId) {
   const stats = await spindle.userStorage.getJson(statsFile(chatId), {
     fallback: { ...DEFAULT_STATS },
@@ -4944,6 +5046,15 @@ async function incrementStats(userId, chatId, strategy, count = 1) {
   await spindle.userStorage.setJson(statsFile(chatId), stats, { userId });
   debug(userId, `incrementStats: chat=${chatId.slice(0, 8)} strategy="${strategy}" +${count} -> totalRefinements=${stats.totalRefinements} strategyCount=${stats.byStrategy[strategy]}`);
 }
+var STATS_PREFIX = "stats/", DEFAULT_STATS;
+var init_stats = __esm(() => {
+  init_hlog();
+  DEFAULT_STATS = {
+    messagesRefined: 0,
+    totalRefinements: 0,
+    byStrategy: {}
+  };
+});
 
 // src/assemble.ts
 function substituteLocalVars(template, vars) {
@@ -5088,9 +5199,12 @@ async function assembleStage(stage, prompts, headCollection, ctx) {
   debug(uid, `assembleStage: complete stage="${stage.name}": ${messages.length} messages, ${merges} merges, ${diagnostics.length} diagnostics, roles=[${messages.map((m) => m.role).join(",")}]`);
   return { messages, diagnostics, merges };
 }
+var init_assemble = __esm(() => {
+  init_constants();
+  init_hlog();
+});
 
 // src/generation/cancel.ts
-var inflight = new Map;
 function register(key) {
   inflight.get(key)?.abort();
   const controller = new AbortController;
@@ -5140,25 +5254,12 @@ function makeAbortError(message = "ABORTED") {
   err.name = "AbortError";
   return err;
 }
-var ABORTED_ERROR_MARKER = "ABORTED";
+var inflight, ABORTED_ERROR_MARKER = "ABORTED";
+var init_cancel = __esm(() => {
+  inflight = new Map;
+});
 
 // src/resources/model-profiles.ts
-var DEFAULT_SAMPLERS = {
-  temperature: null,
-  maxTokens: null,
-  contextSize: null,
-  topP: null,
-  minP: null,
-  topK: null,
-  frequencyPenalty: null,
-  presencePenalty: null,
-  repetitionPenalty: null
-};
-var DEFAULT_REASONING = {
-  stripCoTTags: true,
-  mode: "inherit",
-  reasoningEffort: "auto"
-};
 function getDefaultProfile() {
   return {
     id: DEFAULT_PROFILE_ID,
@@ -5197,38 +5298,6 @@ function normalizeReasoning(raw) {
     reasoningEffort: r.reasoningEffort ?? DEFAULT_REASONING.reasoningEffort
   };
 }
-var service3 = createResourceService({
-  kind: "model profile",
-  prefix: "model-profiles/",
-  builtIns: [],
-  summarize: (item, builtIn) => ({
-    id: item.id,
-    name: item.name,
-    connectionProfileId: item.connectionProfileId,
-    builtIn
-  }),
-  normalize: (raw, id) => {
-    if (!raw || typeof raw !== "object")
-      return null;
-    const p = raw;
-    if (typeof p.name !== "string" || typeof p.connectionProfileId !== "string")
-      return null;
-    return {
-      id,
-      name: p.name,
-      connectionProfileId: p.connectionProfileId,
-      samplers: normalizeSamplers(p.samplers),
-      reasoning: normalizeReasoning(p.reasoning)
-    };
-  },
-  buildCopy: (source, newId, newName) => ({
-    id: newId,
-    name: newName,
-    connectionProfileId: source.connectionProfileId,
-    samplers: { ...source.samplers },
-    reasoning: { ...source.reasoning }
-  })
-});
 async function listModelProfiles(userId) {
   const summaries = await service3.list(userId);
   return summaries.map((s) => ({ id: s.id, name: s.name, connectionProfileId: s.connectionProfileId }));
@@ -5257,6 +5326,59 @@ async function createModelProfile(userId, connectionProfileId, name) {
   await service3.save(userId, profile);
   return profile;
 }
+var DEFAULT_SAMPLERS, DEFAULT_REASONING, service3;
+var init_model_profiles = __esm(() => {
+  init_constants();
+  init_resource_service();
+  DEFAULT_SAMPLERS = {
+    temperature: null,
+    maxTokens: null,
+    contextSize: null,
+    topP: null,
+    minP: null,
+    topK: null,
+    frequencyPenalty: null,
+    presencePenalty: null,
+    repetitionPenalty: null
+  };
+  DEFAULT_REASONING = {
+    stripCoTTags: true,
+    mode: "inherit",
+    reasoningEffort: "auto"
+  };
+  service3 = createResourceService({
+    kind: "model profile",
+    prefix: "model-profiles/",
+    builtIns: [],
+    summarize: (item, builtIn) => ({
+      id: item.id,
+      name: item.name,
+      connectionProfileId: item.connectionProfileId,
+      builtIn
+    }),
+    normalize: (raw, id) => {
+      if (!raw || typeof raw !== "object")
+        return null;
+      const p = raw;
+      if (typeof p.name !== "string" || typeof p.connectionProfileId !== "string")
+        return null;
+      return {
+        id,
+        name: p.name,
+        connectionProfileId: p.connectionProfileId,
+        samplers: normalizeSamplers(p.samplers),
+        reasoning: normalizeReasoning(p.reasoning)
+      };
+    },
+    buildCopy: (source, newId, newName) => ({
+      id: newId,
+      name: newName,
+      connectionProfileId: source.connectionProfileId,
+      samplers: { ...source.samplers },
+      reasoning: { ...source.reasoning }
+    })
+  });
+});
 
 // src/generation/index.ts
 function safeStringify(value) {
@@ -5296,13 +5418,13 @@ async function resolveConnection(connectionProfileId, userId) {
   try {
     if (connectionProfileId) {
       debug(userId, `resolveConnection: explicit id="${connectionProfileId}" -> spindle.connections.get`);
-      const conn2 = await spindle.connections.get(connectionProfileId, userId);
-      if (!conn2) {
+      const conn = await spindle.connections.get(connectionProfileId, userId);
+      if (!conn) {
         debug(userId, `resolveConnection: explicit id="${connectionProfileId}" not found (spindle.connections.get returned null)`);
         return { ok: false, error: `Connection profile "${connectionProfileId}" not found` };
       }
-      debug(userId, `resolveConnection: explicit id="${connectionProfileId}" -> hit name="${conn2.name}" provider="${conn2.provider || ""}" model="${conn2.model || ""}"`);
-      return { ok: true, value: { id: conn2.id, model: conn2.model || undefined } };
+      debug(userId, `resolveConnection: explicit id="${connectionProfileId}" -> hit name="${conn.name}" provider="${conn.provider || ""}" model="${conn.model || ""}"`);
+      return { ok: true, value: { id: conn.id, model: conn.model || undefined } };
     }
     debug(userId, `resolveConnection: no explicit id, falling back to spindle.connections.list (default)`);
     const conns = await spindle.connections.list(userId);
@@ -5406,10 +5528,10 @@ async function generateNonStreaming(req, resolved, userId, options, settings) {
         debug(userId, `generateNonStreaming: external abort after ${elapsed}ms`);
         return { content: "", success: false, error: "ABORTED", aborted: true };
       }
-      const message2 = pickStallMessage(false, settings);
-      debug(userId, `generateNonStreaming: own timeout fired after ${elapsed}ms -> ${message2}`);
-      spindle.log.warn(`Generation failed: ${message2}`);
-      return { content: "", success: false, error: message2 };
+      const message = pickStallMessage(false, settings);
+      debug(userId, `generateNonStreaming: own timeout fired after ${elapsed}ms -> ${message}`);
+      spindle.log.warn(`Generation failed: ${message}`);
+      return { content: "", success: false, error: message };
     }
     const message = err instanceof Error ? err.message : String(err);
     debug(userId, `generateNonStreaming: threw after ${elapsed}ms: ${message}`);
@@ -5452,8 +5574,8 @@ async function generateStreaming(req, resolved, userId, options, settings) {
         receivedDone = true;
         const beforeLen = aggregated.length;
         aggregated = chunk.content ?? aggregated;
-        const totalElapsed2 = Date.now() - startedAt;
-        debug(userId, `generateStreaming: done chunk (tokens=${tokenChunks} reasoning=${reasoningChunks} aggregatedLen=${beforeLen} -> ${aggregated.length} ttft=${firstTokenElapsed}ms total=${totalElapsed2}ms)`);
+        const totalElapsed = Date.now() - startedAt;
+        debug(userId, `generateStreaming: done chunk (tokens=${tokenChunks} reasoning=${reasoningChunks} aggregatedLen=${beforeLen} -> ${aggregated.length} ttft=${firstTokenElapsed}ms total=${totalElapsed}ms)`);
         if (isFullPayloadEnabled(userId)) {
           debug(userId, `Generation stream done: ${safeStringify(chunk)}`);
         }
@@ -5479,10 +5601,10 @@ async function generateStreaming(req, resolved, userId, options, settings) {
         debug(userId, `generateStreaming: external abort after ${elapsed}ms (tokens=${tokenChunks} firstTokenSeen=${firstTokenSeen})`);
         return { content: "", success: false, error: "ABORTED", aborted: true };
       }
-      const message2 = pickStallMessage(true, settings);
-      debug(userId, `generateStreaming: TTFT timeout after ${elapsed}ms (tokens=${tokenChunks} firstTokenSeen=${firstTokenSeen}) -> ${message2}`);
-      spindle.log.warn(`Generation failed: ${message2}`);
-      return { content: "", success: false, error: message2 };
+      const message = pickStallMessage(true, settings);
+      debug(userId, `generateStreaming: TTFT timeout after ${elapsed}ms (tokens=${tokenChunks} firstTokenSeen=${firstTokenSeen}) -> ${message}`);
+      spindle.log.warn(`Generation failed: ${message}`);
+      return { content: "", success: false, error: message };
     }
     const message = err instanceof Error ? err.message : String(err);
     debug(userId, `generateStreaming: threw after ${elapsed}ms (tokens=${tokenChunks} firstTokenSeen=${firstTokenSeen}): ${message}`);
@@ -5508,6 +5630,12 @@ async function generate(req, userId, options = {}) {
   debug(userId, `generate: done success=${result.success} aborted=${!!result.aborted} contentLen=${result.content.length}${result.error ? ` error="${result.error}"` : ""}`);
   return result;
 }
+var init_generation = __esm(() => {
+  init_settings();
+  init_cancel();
+  init_permissions();
+  init_hlog();
+});
 
 // src/refinement/model-resolver.ts
 async function resolveProfile(profileId, userId, onMissingClear) {
@@ -5551,9 +5679,14 @@ function buildReasoningOverride(reasoning) {
       return;
   }
 }
+var init_model_resolver = __esm(() => {
+  init_model_profiles();
+  init_settings();
+  init_generation();
+  init_hlog();
+});
 
 // src/text/extract.ts
-var COT_WRAPPERS = ["think", "thinking", "reasoning"];
 function removeCoTTags(text) {
   const alternation = COT_WRAPPERS.join("|");
   const closed = new RegExp(`\\s*<(${alternation})>[\\s\\S]*?<\\/\\1>\\s*`, "gi");
@@ -5572,10 +5705,6 @@ function parseTaggedBlock(raw, tag = "HONE-OUTPUT") {
     return { content: raw.slice(contentStart).trim(), unclosed: true };
   return { content: raw.slice(contentStart, end).trim(), unclosed: false };
 }
-var NOTES_OPEN = "<HONE-NOTES>";
-var NOTES_CLOSE = "</HONE-NOTES>";
-var OUTPUT_OPEN = "<HONE-OUTPUT>";
-var OUTPUT_CLOSE = "</HONE-OUTPUT>";
 function extractRefinedContent(raw) {
   if (raw.includes(OUTPUT_OPEN)) {
     const parsed = parseTaggedBlock(raw);
@@ -5586,9 +5715,9 @@ function extractRefinedContent(raw) {
         message: "The LLM response was empty or unparseable even though <HONE-OUTPUT> was detected. Hone will not apply it."
       };
     }
-    const recoveries2 = [];
+    const recoveries = [];
     if (parsed.unclosed) {
-      recoveries2.push("<HONE-OUTPUT> opened but </HONE-OUTPUT> missing. Taking everything after <HONE-OUTPUT> as output (likely truncated or the model forgot the closing tag)");
+      recoveries.push("<HONE-OUTPUT> opened but </HONE-OUTPUT> missing. Taking everything after <HONE-OUTPUT> as output (likely truncated or the model forgot the closing tag)");
     }
     if (!parsed.content) {
       return {
@@ -5597,7 +5726,7 @@ function extractRefinedContent(raw) {
         message: "The LLM opened <HONE-OUTPUT> but wrote nothing inside it. Hone will not apply an empty refinement."
       };
     }
-    return { ok: true, content: parsed.content, recoveries: recoveries2 };
+    return { ok: true, content: parsed.content, recoveries };
   }
   if (raw.includes(OUTPUT_CLOSE)) {
     return {
@@ -5641,6 +5770,10 @@ function extractRefinedContent(raw) {
     message: "The LLM did not output any <HONE-NOTES> or <HONE-OUTPUT> tags at all. Hone can't be confident the response is a valid refinement. Try again or switch to the non-Lite preset."
   };
 }
+var COT_WRAPPERS, NOTES_OPEN = "<HONE-NOTES>", NOTES_CLOSE = "</HONE-NOTES>", OUTPUT_OPEN = "<HONE-OUTPUT>", OUTPUT_CLOSE = "</HONE-OUTPUT>";
+var init_extract = __esm(() => {
+  COT_WRAPPERS = ["think", "thinking", "reasoning"];
+});
 
 // src/refinement/strategy.ts
 async function runPipeline(pipeline, input, initialLatest, proposals, emitStages) {
@@ -5766,6 +5899,14 @@ async function runStrategy(input) {
   debug(input.userId, `runStrategy: pipeline complete: finalLen=${run.finalText.length} stages=${run.stages.length} elapsed=${Date.now() - startedAt}ms`);
   return { refinedText: run.finalText, stages: run.stages, strategy: "pipeline" };
 }
+var init_strategy = __esm(() => {
+  init_model_resolver();
+  init_assemble();
+  init_generation();
+  init_cancel();
+  init_extract();
+  init_hlog();
+});
 
 // src/lore.ts
 async function fetchLoreContents(entryIds, getEntry) {
@@ -5791,7 +5932,6 @@ function assembleLoreBlock(contents, maxTokens) {
 }
 
 // src/refinement/context.ts
-var DEFAULT_MESSAGE_CONTEXT_TOKENS = 4000;
 async function fetchLoreBlock(chatId, userId, maxLorebookTokens) {
   try {
     const activated = await spindle.world_books.getActivated(chatId, userId);
@@ -5859,6 +5999,11 @@ async function buildContext(chatId, messageId, userId, settings) {
     loreBlock: lore.block
   };
 }
+var DEFAULT_MESSAGE_CONTEXT_TOKENS = 4000;
+var init_context = __esm(() => {
+  init_pov_presets();
+  init_hlog();
+});
 
 // src/refinement/index.ts
 function composeSignals(...signals) {
@@ -6325,6 +6470,22 @@ async function previewStage(preset, stage, stageIndex, totalStages, userId, prop
   debug(userId, `previewStage: done: ${assembled.messages.length} messages, ${assembled.diagnostics.length} diagnostics, ${assembled.merges} merges`);
   return { messages: assembled.messages, diagnostics: assembled.diagnostics };
 }
+var init_refinement = __esm(() => {
+  init_shield();
+  init_settings();
+  init_presets();
+  init_pov_presets();
+  init_undo();
+  init_stats();
+  init_assemble();
+  init_queue();
+  init_cancel();
+  init_cancel();
+  init_model_resolver();
+  init_strategy();
+  init_context();
+  init_hlog();
+});
 
 // src/backend/chat-state.ts
 async function getActiveChatIdFor(userId) {
@@ -6390,9 +6551,12 @@ async function sendRefinedStateFor(userId, send) {
     refinedMessageIds: snap.refinedMessageIds
   });
 }
+var init_chat_state = __esm(() => {
+  init_undo();
+  init_hlog();
+});
 
 // src/backend/events.ts
-var activeGenerationsByUser = new Map;
 function addActiveGeneration(userId, id) {
   let set = activeGenerationsByUser.get(userId);
   if (!set) {
@@ -6516,15 +6680,20 @@ function registerEvents(sendTo) {
     await sendRefinedStateFor(userId, send);
   }));
 }
+var activeGenerationsByUser;
+var init_events = __esm(() => {
+  init_safe_event();
+  init_settings();
+  init_refinement();
+  init_permissions();
+  init_chat_state();
+  init_queue();
+  init_undo();
+  init_hlog();
+  activeGenerationsByUser = new Map;
+});
 
 // src/backend/handlers/refine.ts
-var REFINE_PERMS = ["chat_mutation", "chats", "generation"];
-var UNDO_PERMS = ["chat_mutation", "chats"];
-var VIEW_PERMS = ["chats"];
-function beginUserAction(ctx) {
-  emitHostVersionWarning(ctx.userId, ctx.send);
-  return ctx;
-}
 function requirePermissions(required, ctx, messageId) {
   const missing = getMissingPermissions(required);
   if (missing.length === 0)
@@ -6535,250 +6704,255 @@ function requirePermissions(required, ctx, messageId) {
   ctx.send({ type: "refine-error", messageId: messageId || "", error: err });
   return false;
 }
-var refineHandlers = {
-  async refine(msg, ctx) {
-    ctx = beginUserAction(ctx);
-    if (!requirePermissions(REFINE_PERMS, ctx, msg.messageId))
-      return;
-    debug(ctx.userId, `Refining message ${msg.messageId} in chat ${msg.chatId}`);
-    await refineSingle(msg.chatId, msg.messageId, ctx.userId, ctx.send);
-    await sendRefinedStateFor(ctx.userId, ctx.send);
-  },
-  async undo(msg, ctx) {
-    ctx = beginUserAction(ctx);
-    if (!requirePermissions(UNDO_PERMS, ctx, msg.messageId))
-      return;
-    debug(ctx.userId, `Undoing refinement for ${msg.messageId} in chat ${msg.chatId}`);
-    await undoRefine(msg.chatId, msg.messageId, ctx.userId, ctx.send);
-    await sendRefinedStateFor(ctx.userId, ctx.send);
-  },
-  async "bulk-refine"(msg, ctx) {
-    ctx = beginUserAction(ctx);
-    if (!requirePermissions(REFINE_PERMS, ctx))
-      return;
-    debug(ctx.userId, `Bulk refining ${msg.messageIds.length} messages in chat ${msg.chatId}`);
-    await refineBulk(msg.chatId, msg.messageIds, ctx.userId, ctx.send);
-  },
-  async enhance(msg, ctx) {
-    ctx = beginUserAction(ctx);
-    const required = msg.mode === "post" ? REFINE_PERMS : ["chats", "generation"];
-    if (!requirePermissions(required, ctx))
-      return;
-    debug(ctx.userId, `Enhancing user message in chat ${msg.chatId} (mode: ${msg.mode})`);
-    await enhanceUserMessage(msg.text, msg.chatId, ctx.userId, msg.mode, msg.requestId, ctx.send);
-  },
-  async "refine-last"(_msg, ctx) {
-    ctx = beginUserAction(ctx);
-    if (!requirePermissions(REFINE_PERMS, ctx))
-      return;
-    try {
-      const chatId = await getActiveChatIdFor(ctx.userId);
-      if (!chatId) {
-        debug(ctx.userId, `refine-last: no active chat`);
-        ctx.send({ type: "refine-error", messageId: "", error: "No active chat" });
+var REFINE_PERMS, UNDO_PERMS, VIEW_PERMS, refineHandlers;
+var init_refine = __esm(() => {
+  init_refinement();
+  init_permissions();
+  init_chat_state();
+  init_undo();
+  init_queue();
+  init_cancel();
+  init_hlog();
+  REFINE_PERMS = ["chat_mutation", "chats", "generation"];
+  UNDO_PERMS = ["chat_mutation", "chats"];
+  VIEW_PERMS = ["chats"];
+  refineHandlers = {
+    async refine(msg, ctx) {
+      if (!requirePermissions(REFINE_PERMS, ctx, msg.messageId))
         return;
-      }
-      const messages = await spindle.chat.getMessages(chatId);
-      const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
-      if (!lastAssistant) {
-        debug(ctx.userId, `refine-last: chat ${chatId.slice(0, 8)} has ${messages.length} message(s) but no assistant role`);
-        ctx.send({ type: "refine-error", messageId: "", error: "No assistant message found in chat" });
-        return;
-      }
-      debug(ctx.userId, `refine-last: refining ${lastAssistant.id.slice(0, 8)} swipe=${lastAssistant.swipe_id} in chat ${chatId.slice(0, 8)}`);
-      await refineSingle(chatId, lastAssistant.id, ctx.userId, ctx.send);
+      debug(ctx.userId, `Refining message ${msg.messageId} in chat ${msg.chatId}`);
+      await refineSingle(msg.chatId, msg.messageId, ctx.userId, ctx.send);
       await sendRefinedStateFor(ctx.userId, ctx.send);
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `refine-last: threw: ${error}`);
-      ctx.send({ type: "refine-error", messageId: "", error });
-    }
-  },
-  async "undo-last"(_msg, ctx) {
-    ctx = beginUserAction(ctx);
-    if (!requirePermissions(UNDO_PERMS, ctx))
-      return;
-    try {
-      const chatId = await getActiveChatIdFor(ctx.userId);
-      if (!chatId) {
-        debug(ctx.userId, `undo-last: no active chat`);
-        ctx.send({ type: "refine-error", messageId: "", error: "No active chat" });
+    },
+    async undo(msg, ctx) {
+      if (!requirePermissions(UNDO_PERMS, ctx, msg.messageId))
         return;
-      }
-      const messages = await spindle.chat.getMessages(chatId);
-      const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
-      if (!lastAssistant) {
-        debug(ctx.userId, `undo-last: chat ${chatId.slice(0, 8)} has no assistant message`);
-        ctx.send({ type: "refine-error", messageId: "", error: "No assistant message in chat" });
-        return;
-      }
-      const entry = await getUndo(ctx.userId, chatId, lastAssistant.id, lastAssistant.swipe_id);
-      if (!entry) {
-        debug(ctx.userId, `undo-last: no undo entry for ${lastAssistant.id.slice(0, 8)} swipe=${lastAssistant.swipe_id}`);
-        ctx.send({ type: "refine-error", messageId: "", error: "No undo available for the current swipe" });
-        return;
-      }
-      debug(ctx.userId, `undo-last: undoing ${lastAssistant.id.slice(0, 8)} swipe=${lastAssistant.swipe_id} strategy="${entry.strategy}"`);
-      await undoRefine(chatId, lastAssistant.id, ctx.userId, ctx.send);
+      debug(ctx.userId, `Undoing refinement for ${msg.messageId} in chat ${msg.chatId}`);
+      await undoRefine(msg.chatId, msg.messageId, ctx.userId, ctx.send);
       await sendRefinedStateFor(ctx.userId, ctx.send);
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `undo-last: threw: ${error}`);
-      ctx.send({ type: "refine-error", messageId: "", error });
-    }
-  },
-  async "refine-all"(_msg, ctx) {
-    ctx = beginUserAction(ctx);
-    if (!requirePermissions(REFINE_PERMS, ctx))
-      return;
-    try {
-      const chatId = await getActiveChatIdFor(ctx.userId);
-      if (!chatId) {
-        debug(ctx.userId, `refine-all: no active chat`);
-        ctx.send({ type: "refine-error", messageId: "", error: "No active chat" });
+    },
+    async "bulk-refine"(msg, ctx) {
+      if (!requirePermissions(REFINE_PERMS, ctx))
         return;
-      }
-      const messages = await spindle.chat.getMessages(chatId);
-      const assistantIds = messages.filter((m) => m.role === "assistant").map((m) => m.id);
-      if (assistantIds.length === 0) {
-        debug(ctx.userId, `refine-all: chat ${chatId.slice(0, 8)} has ${messages.length} message(s) but no assistants`);
-        ctx.send({ type: "refine-error", messageId: "", error: "No assistant messages in chat" });
+      debug(ctx.userId, `Bulk refining ${msg.messageIds.length} messages in chat ${msg.chatId}`);
+      await refineBulk(msg.chatId, msg.messageIds, ctx.userId, ctx.send);
+    },
+    async enhance(msg, ctx) {
+      const required = msg.mode === "post" ? REFINE_PERMS : ["chats", "generation"];
+      if (!requirePermissions(required, ctx))
         return;
-      }
-      debug(ctx.userId, `refine-all: refining ${assistantIds.length} assistant message(s) in chat ${chatId.slice(0, 8)}`);
-      await refineBulk(chatId, assistantIds, ctx.userId, ctx.send);
-      await sendRefinedStateFor(ctx.userId, ctx.send);
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `refine-all: threw: ${error}`);
-      ctx.send({ type: "refine-error", messageId: "", error });
-    }
-  },
-  async "use-stage-version"(msg, ctx) {
-    ctx = beginUserAction(ctx);
-    if (!requirePermissions(UNDO_PERMS, ctx, msg.messageId))
-      return;
-    debug(ctx.userId, `ipc use-stage-version: chat=${msg.chatId.slice(0, 8)} msg=${msg.messageId.slice(0, 8)} stageIndex=${msg.stageIndex} stageKind=${msg.stageKind}`);
-    await enqueueChatOperation(`${ctx.userId}:${msg.chatId}`, async () => {
+      debug(ctx.userId, `Enhancing user message in chat ${msg.chatId} (mode: ${msg.mode})`);
+      await enhanceUserMessage(msg.text, msg.chatId, ctx.userId, msg.mode, msg.requestId, ctx.send);
+    },
+    async "refine-last"(_msg, ctx) {
+      if (!requirePermissions(REFINE_PERMS, ctx))
+        return;
       try {
-        const currentMsg = (await spindle.chat.getMessages(msg.chatId)).find((m) => m.id === msg.messageId);
-        if (!currentMsg) {
-          debug(ctx.userId, `use-stage-version: message ${msg.messageId.slice(0, 8)} not found in chat`);
-          ctx.send({ type: "refine-error", messageId: msg.messageId, error: "Message not found" });
+        const chatId = await getActiveChatIdFor(ctx.userId);
+        if (!chatId) {
+          debug(ctx.userId, `refine-last: no active chat`);
+          ctx.send({ type: "refine-error", messageId: "", error: "No active chat" });
           return;
         }
-        const swipeId = currentMsg.swipe_id;
-        const existingEntry = await getUndo(ctx.userId, msg.chatId, msg.messageId, swipeId);
-        if (!existingEntry) {
-          debug(ctx.userId, `use-stage-version: no undo entry for ${msg.messageId.slice(0, 8)} swipe=${swipeId}`);
-          ctx.send({ type: "refine-error", messageId: msg.messageId, error: "No active refinement on this swipe" });
+        const messages = await spindle.chat.getMessages(chatId);
+        const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+        if (!lastAssistant) {
+          debug(ctx.userId, `refine-last: chat ${chatId.slice(0, 8)} has ${messages.length} message(s) but no assistant role`);
+          ctx.send({ type: "refine-error", messageId: "", error: "No assistant message found in chat" });
           return;
         }
-        if (!existingEntry.stages || existingEntry.stages.length === 0) {
-          debug(ctx.userId, `use-stage-version: undo entry for ${msg.messageId.slice(0, 8)} swipe=${swipeId} has no stages (single-strategy refinement)`);
-          ctx.send({
-            type: "refine-error",
-            messageId: msg.messageId,
-            error: "This refinement has no pipeline stages to pick from"
-          });
-          return;
-        }
-        const stage = existingEntry.stages.find((s) => s.index === msg.stageIndex && s.kind === msg.stageKind);
-        if (!stage) {
-          debug(ctx.userId, `use-stage-version: stage ${msg.stageKind}[${msg.stageIndex}] not in entry (available: ${existingEntry.stages.map((s) => `${s.kind}[${s.index}]`).join(",")})`);
-          ctx.send({
-            type: "refine-error",
-            messageId: msg.messageId,
-            error: `Stage ${msg.stageKind}[${msg.stageIndex}] not found`
-          });
-          return;
-        }
-        debug(ctx.userId, `use-stage-version: applying stage "${stage.name}" (${stage.kind}[${stage.index}]) textLen=${stage.text.length}`);
-        const updatedEntry = {
-          ...existingEntry,
-          refinedContent: stage.text,
-          strategy: `stage-${stage.name}`,
-          timestamp: Date.now()
-        };
-        await saveUndo(ctx.userId, msg.chatId, msg.messageId, swipeId, updatedEntry);
-        try {
-          await spindle.chat.updateMessage(msg.chatId, msg.messageId, {
-            content: stage.text,
-            metadata: { ...currentMsg.metadata || {}, hone_refined: true }
-          });
-        } catch (updateErr) {
-          const updateError = updateErr instanceof Error ? updateErr.message : String(updateErr);
-          spindle.log.warn(`[Hone] rollback: use-stage-version updateMessage failed for ${msg.messageId} swipe ${swipeId}: ${updateError}; restoring prior undo entry`);
-          try {
-            await saveUndo(ctx.userId, msg.chatId, msg.messageId, swipeId, existingEntry);
-            spindle.log.warn(`[Hone] rollback: prior undo entry restored for ${msg.messageId} swipe ${swipeId}`);
-          } catch (rollbackErr) {
-            const rollbackError = rollbackErr instanceof Error ? rollbackErr.message : String(rollbackErr);
-            spindle.log.error(`[Hone] rollback FAILED for ${msg.messageId} swipe ${swipeId}: ${rollbackError}. Undo entry now points at a stage that was not applied; next refine/undo of this swipe will reconcile`);
-          }
-          throw updateErr;
-        }
-        ctx.send({ type: "diff", original: existingEntry.originalContent, refined: stage.text });
-        ctx.send({ type: "refine-complete", messageId: msg.messageId, success: true });
+        debug(ctx.userId, `refine-last: refining ${lastAssistant.id.slice(0, 8)} swipe=${lastAssistant.swipe_id} in chat ${chatId.slice(0, 8)}`);
+        await refineSingle(chatId, lastAssistant.id, ctx.userId, ctx.send);
         await sendRefinedStateFor(ctx.userId, ctx.send);
       } catch (err) {
         const error = err instanceof Error ? err.message : String(err);
-        debug(ctx.userId, `use-stage-version: threw: ${error}`);
-        ctx.send({ type: "refine-error", messageId: msg.messageId, error });
+        debug(ctx.userId, `refine-last: threw: ${error}`);
+        ctx.send({ type: "refine-error", messageId: "", error });
       }
-    });
-  },
-  async "cancel-refine"(msg, ctx) {
-    const key = refineKey(ctx.userId, msg.chatId, msg.messageId);
-    const found = cancel(key);
-    debug(ctx.userId, `cancel-refine ${msg.messageId.slice(0, 8)}: ${found ? "aborted" : "no in-flight"}`);
-  },
-  async "cancel-enhance"(msg, ctx) {
-    const key = enhanceKey(ctx.userId, msg.chatId);
-    const found = cancel(key);
-    debug(ctx.userId, `cancel-enhance chat=${msg.chatId.slice(0, 8)}: ${found ? "aborted" : "no in-flight"}`);
-  },
-  async "cancel-bulk"(msg, ctx) {
-    const key = bulkKey(ctx.userId, msg.chatId);
-    const found = cancel(key);
-    debug(ctx.userId, `cancel-bulk chat=${msg.chatId.slice(0, 8)}: ${found ? "aborted" : "no in-flight"}`);
-  },
-  async "cancel-active"(_msg, ctx) {
-    const chatId = await getActiveChatIdFor(ctx.userId);
-    if (!chatId) {
-      debug(ctx.userId, `cancel-active: no active chat`);
-      return;
-    }
-    const n = cancelAllForChat(ctx.userId, chatId);
-    debug(ctx.userId, `cancel-active chat=${chatId.slice(0, 8)}: cancelled ${n} op(s)`);
-  },
-  async "view-diff"(msg, ctx) {
-    if (!requirePermissions(VIEW_PERMS, ctx, msg.messageId))
-      return;
-    debug(ctx.userId, `ipc view-diff: chat=${msg.chatId.slice(0, 8)} msg=${msg.messageId.slice(0, 8)}`);
-    try {
-      const messages = await spindle.chat.getMessages(msg.chatId);
-      const targetMsg = messages.find((m) => m.id === msg.messageId);
-      if (!targetMsg) {
-        debug(ctx.userId, `view-diff: message ${msg.messageId.slice(0, 8)} not found`);
-        ctx.send({ type: "refine-error", messageId: msg.messageId, error: "Message not found" });
+    },
+    async "undo-last"(_msg, ctx) {
+      if (!requirePermissions(UNDO_PERMS, ctx))
+        return;
+      try {
+        const chatId = await getActiveChatIdFor(ctx.userId);
+        if (!chatId) {
+          debug(ctx.userId, `undo-last: no active chat`);
+          ctx.send({ type: "refine-error", messageId: "", error: "No active chat" });
+          return;
+        }
+        const messages = await spindle.chat.getMessages(chatId);
+        const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+        if (!lastAssistant) {
+          debug(ctx.userId, `undo-last: chat ${chatId.slice(0, 8)} has no assistant message`);
+          ctx.send({ type: "refine-error", messageId: "", error: "No assistant message in chat" });
+          return;
+        }
+        const entry = await getUndo(ctx.userId, chatId, lastAssistant.id, lastAssistant.swipe_id);
+        if (!entry) {
+          debug(ctx.userId, `undo-last: no undo entry for ${lastAssistant.id.slice(0, 8)} swipe=${lastAssistant.swipe_id}`);
+          ctx.send({ type: "refine-error", messageId: "", error: "No undo available for the current swipe" });
+          return;
+        }
+        debug(ctx.userId, `undo-last: undoing ${lastAssistant.id.slice(0, 8)} swipe=${lastAssistant.swipe_id} strategy="${entry.strategy}"`);
+        await undoRefine(chatId, lastAssistant.id, ctx.userId, ctx.send);
+        await sendRefinedStateFor(ctx.userId, ctx.send);
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `undo-last: threw: ${error}`);
+        ctx.send({ type: "refine-error", messageId: "", error });
+      }
+    },
+    async "refine-all"(_msg, ctx) {
+      if (!requirePermissions(REFINE_PERMS, ctx))
+        return;
+      try {
+        const chatId = await getActiveChatIdFor(ctx.userId);
+        if (!chatId) {
+          debug(ctx.userId, `refine-all: no active chat`);
+          ctx.send({ type: "refine-error", messageId: "", error: "No active chat" });
+          return;
+        }
+        const messages = await spindle.chat.getMessages(chatId);
+        const assistantIds = messages.filter((m) => m.role === "assistant").map((m) => m.id);
+        if (assistantIds.length === 0) {
+          debug(ctx.userId, `refine-all: chat ${chatId.slice(0, 8)} has ${messages.length} message(s) but no assistants`);
+          ctx.send({ type: "refine-error", messageId: "", error: "No assistant messages in chat" });
+          return;
+        }
+        debug(ctx.userId, `refine-all: refining ${assistantIds.length} assistant message(s) in chat ${chatId.slice(0, 8)}`);
+        await refineBulk(chatId, assistantIds, ctx.userId, ctx.send);
+        await sendRefinedStateFor(ctx.userId, ctx.send);
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `refine-all: threw: ${error}`);
+        ctx.send({ type: "refine-error", messageId: "", error });
+      }
+    },
+    async "use-stage-version"(msg, ctx) {
+      if (!requirePermissions(UNDO_PERMS, ctx, msg.messageId))
+        return;
+      debug(ctx.userId, `ipc use-stage-version: chat=${msg.chatId.slice(0, 8)} msg=${msg.messageId.slice(0, 8)} stageIndex=${msg.stageIndex} stageKind=${msg.stageKind}`);
+      await enqueueChatOperation(`${ctx.userId}:${msg.chatId}`, async () => {
+        try {
+          const currentMsg = (await spindle.chat.getMessages(msg.chatId)).find((m) => m.id === msg.messageId);
+          if (!currentMsg) {
+            debug(ctx.userId, `use-stage-version: message ${msg.messageId.slice(0, 8)} not found in chat`);
+            ctx.send({ type: "refine-error", messageId: msg.messageId, error: "Message not found" });
+            return;
+          }
+          const swipeId = currentMsg.swipe_id;
+          const existingEntry = await getUndo(ctx.userId, msg.chatId, msg.messageId, swipeId);
+          if (!existingEntry) {
+            debug(ctx.userId, `use-stage-version: no undo entry for ${msg.messageId.slice(0, 8)} swipe=${swipeId}`);
+            ctx.send({ type: "refine-error", messageId: msg.messageId, error: "No active refinement on this swipe" });
+            return;
+          }
+          if (!existingEntry.stages || existingEntry.stages.length === 0) {
+            debug(ctx.userId, `use-stage-version: undo entry for ${msg.messageId.slice(0, 8)} swipe=${swipeId} has no stages (single-strategy refinement)`);
+            ctx.send({
+              type: "refine-error",
+              messageId: msg.messageId,
+              error: "This refinement has no pipeline stages to pick from"
+            });
+            return;
+          }
+          const stage = existingEntry.stages.find((s) => s.index === msg.stageIndex && s.kind === msg.stageKind);
+          if (!stage) {
+            debug(ctx.userId, `use-stage-version: stage ${msg.stageKind}[${msg.stageIndex}] not in entry (available: ${existingEntry.stages.map((s) => `${s.kind}[${s.index}]`).join(",")})`);
+            ctx.send({
+              type: "refine-error",
+              messageId: msg.messageId,
+              error: `Stage ${msg.stageKind}[${msg.stageIndex}] not found`
+            });
+            return;
+          }
+          debug(ctx.userId, `use-stage-version: applying stage "${stage.name}" (${stage.kind}[${stage.index}]) textLen=${stage.text.length}`);
+          const updatedEntry = {
+            ...existingEntry,
+            refinedContent: stage.text,
+            strategy: `stage-${stage.name}`,
+            timestamp: Date.now()
+          };
+          await saveUndo(ctx.userId, msg.chatId, msg.messageId, swipeId, updatedEntry);
+          try {
+            await spindle.chat.updateMessage(msg.chatId, msg.messageId, {
+              content: stage.text,
+              metadata: { ...currentMsg.metadata || {}, hone_refined: true }
+            });
+          } catch (updateErr) {
+            const updateError = updateErr instanceof Error ? updateErr.message : String(updateErr);
+            spindle.log.warn(`[Hone] rollback: use-stage-version updateMessage failed for ${msg.messageId} swipe ${swipeId}: ${updateError}; restoring prior undo entry`);
+            try {
+              await saveUndo(ctx.userId, msg.chatId, msg.messageId, swipeId, existingEntry);
+              spindle.log.warn(`[Hone] rollback: prior undo entry restored for ${msg.messageId} swipe ${swipeId}`);
+            } catch (rollbackErr) {
+              const rollbackError = rollbackErr instanceof Error ? rollbackErr.message : String(rollbackErr);
+              spindle.log.error(`[Hone] rollback FAILED for ${msg.messageId} swipe ${swipeId}: ${rollbackError}. Undo entry now points at a stage that was not applied; next refine/undo of this swipe will reconcile`);
+            }
+            throw updateErr;
+          }
+          ctx.send({ type: "diff", original: existingEntry.originalContent, refined: stage.text });
+          ctx.send({ type: "refine-complete", messageId: msg.messageId, success: true });
+          await sendRefinedStateFor(ctx.userId, ctx.send);
+        } catch (err) {
+          const error = err instanceof Error ? err.message : String(err);
+          debug(ctx.userId, `use-stage-version: threw: ${error}`);
+          ctx.send({ type: "refine-error", messageId: msg.messageId, error });
+        }
+      });
+    },
+    async "cancel-refine"(msg, ctx) {
+      const key = refineKey(ctx.userId, msg.chatId, msg.messageId);
+      const found = cancel(key);
+      debug(ctx.userId, `cancel-refine ${msg.messageId.slice(0, 8)}: ${found ? "aborted" : "no in-flight"}`);
+    },
+    async "cancel-enhance"(msg, ctx) {
+      const key = enhanceKey(ctx.userId, msg.chatId);
+      const found = cancel(key);
+      debug(ctx.userId, `cancel-enhance chat=${msg.chatId.slice(0, 8)}: ${found ? "aborted" : "no in-flight"}`);
+    },
+    async "cancel-bulk"(msg, ctx) {
+      const key = bulkKey(ctx.userId, msg.chatId);
+      const found = cancel(key);
+      debug(ctx.userId, `cancel-bulk chat=${msg.chatId.slice(0, 8)}: ${found ? "aborted" : "no in-flight"}`);
+    },
+    async "cancel-active"(_msg, ctx) {
+      const chatId = await getActiveChatIdFor(ctx.userId);
+      if (!chatId) {
+        debug(ctx.userId, `cancel-active: no active chat`);
         return;
       }
-      const entry = await getUndo(ctx.userId, msg.chatId, msg.messageId, targetMsg.swipe_id);
-      if (entry) {
-        debug(ctx.userId, `view-diff: hit ${msg.messageId.slice(0, 8)} swipe=${targetMsg.swipe_id} origLen=${entry.originalContent.length} refLen=${entry.refinedContent.length}`);
-        ctx.send({ type: "diff", original: entry.originalContent, refined: entry.refinedContent });
-      } else {
-        debug(ctx.userId, `view-diff: no undo entry for ${msg.messageId.slice(0, 8)} swipe=${targetMsg.swipe_id}`);
-        ctx.send({ type: "refine-error", messageId: msg.messageId, error: "No diff data found for this swipe" });
+      const n = cancelAllForChat(ctx.userId, chatId);
+      debug(ctx.userId, `cancel-active chat=${chatId.slice(0, 8)}: cancelled ${n} op(s)`);
+    },
+    async "view-diff"(msg, ctx) {
+      if (!requirePermissions(VIEW_PERMS, ctx, msg.messageId))
+        return;
+      debug(ctx.userId, `ipc view-diff: chat=${msg.chatId.slice(0, 8)} msg=${msg.messageId.slice(0, 8)}`);
+      try {
+        const messages = await spindle.chat.getMessages(msg.chatId);
+        const targetMsg = messages.find((m) => m.id === msg.messageId);
+        if (!targetMsg) {
+          debug(ctx.userId, `view-diff: message ${msg.messageId.slice(0, 8)} not found`);
+          ctx.send({ type: "refine-error", messageId: msg.messageId, error: "Message not found" });
+          return;
+        }
+        const entry = await getUndo(ctx.userId, msg.chatId, msg.messageId, targetMsg.swipe_id);
+        if (entry) {
+          debug(ctx.userId, `view-diff: hit ${msg.messageId.slice(0, 8)} swipe=${targetMsg.swipe_id} origLen=${entry.originalContent.length} refLen=${entry.refinedContent.length}`);
+          ctx.send({ type: "diff", original: entry.originalContent, refined: entry.refinedContent });
+        } else {
+          debug(ctx.userId, `view-diff: no undo entry for ${msg.messageId.slice(0, 8)} swipe=${targetMsg.swipe_id}`);
+          ctx.send({ type: "refine-error", messageId: msg.messageId, error: "No diff data found for this swipe" });
+        }
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc view-diff: FAILED: ${error}`);
+        ctx.send({ type: "refine-error", messageId: msg.messageId, error });
       }
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc view-diff: FAILED: ${error}`);
-      ctx.send({ type: "refine-error", messageId: msg.messageId, error });
     }
-  }
-};
+  };
+});
 
 // src/backend/handlers/presets.ts
 async function pushPresets(userId, send) {
@@ -6795,347 +6969,470 @@ async function pushPresets(userId, send) {
     activeInputId: settings.currentInputPresetId
   });
 }
-var presetHandlers = {
-  async "list-presets"(_msg, ctx) {
-    debug(ctx.userId, `ipc list-presets: fetching`);
-    await pushPresets(ctx.userId, ctx.send);
-  },
-  async "get-preset"(msg, ctx) {
-    debug(ctx.userId, `ipc get-preset: id="${msg.id}"`);
-    const preset = await getPreset(ctx.userId, msg.id);
-    if (!preset) {
-      debug(ctx.userId, `ipc get-preset: "${msg.id}" not found, falling back`);
+var presetHandlers;
+var init_presets2 = __esm(() => {
+  init_presets();
+  init_settings();
+  init_refinement();
+  init_preset_defaults();
+  init_chat_state();
+  init_hlog();
+  presetHandlers = {
+    async "list-presets"(_msg, ctx) {
+      debug(ctx.userId, `ipc list-presets: fetching`);
       await pushPresets(ctx.userId, ctx.send);
-      return;
-    }
-    ctx.send({ type: "preset", preset });
-  },
-  async "save-preset"(msg, ctx) {
-    const p = msg.preset;
-    const stageCount = p.strategy === "pipeline" ? p.pipeline?.stages.length ?? 0 : (p.parallel?.proposals.reduce((n, pr) => n + pr.stages.length, 0) ?? 0) + (p.parallel?.aggregator.stages.length ?? 0);
-    debug(ctx.userId, `ipc save-preset: id="${p.id}" name="${p.name}" slot=${p.slot} strategy=${p.strategy} prompts=${p.prompts.length} head=${p.headCollection.length} stages=${stageCount} shield=${p.shieldLiteralBlocks}`);
-    try {
-      await savePreset(ctx.userId, msg.preset);
-      debug(ctx.userId, `ipc save-preset: persisted id="${p.id}"`);
-      await pushPresets(ctx.userId, ctx.send);
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc save-preset: FAILED for id="${p.id}": ${error}`);
-      spindle.log.warn(`[Hone] save-preset failed: ${error}`);
-      ctx.send({ type: "preset-import-result", success: false, error });
-    }
-  },
-  async "delete-preset"(msg, ctx) {
-    debug(ctx.userId, `ipc delete-preset: id="${msg.id}"`);
-    try {
-      await deletePreset(ctx.userId, msg.id);
-      debug(ctx.userId, `ipc delete-preset: deleted id="${msg.id}"`);
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc delete-preset: FAILED for id="${msg.id}": ${error}`);
-      spindle.log.warn(`[Hone] delete-preset failed: ${error}`);
-      ctx.send({ type: "refine-error", messageId: "", error: `Failed to delete preset: ${error}` });
-      await pushPresets(ctx.userId, ctx.send);
-      return;
-    }
-    const settings = await getSettings(ctx.userId);
-    const fallbacks = {};
-    if (settings.currentPresetId === msg.id)
-      fallbacks.currentPresetId = DEFAULT_ACTIVE_PRESET_ID;
-    if (settings.currentInputPresetId === msg.id)
-      fallbacks.currentInputPresetId = DEFAULT_INPUT_ACTIVE_PRESET_ID;
-    if (Object.keys(fallbacks).length > 0) {
-      debug(ctx.userId, `ipc delete-preset: patching active selections after delete -> ${JSON.stringify(fallbacks)}`);
-      await updateSettings(ctx.userId, fallbacks);
-    }
-    await pushPresets(ctx.userId, ctx.send);
-  },
-  async "duplicate-preset"(msg, ctx) {
-    debug(ctx.userId, `ipc duplicate-preset: source="${msg.id}" slot=${msg.slot}`);
-    try {
-      const copy = await duplicatePreset(ctx.userId, msg.id);
-      debug(ctx.userId, `ipc duplicate-preset: created copy id="${copy.id}" name="${copy.name}" from "${msg.id}", activating in slot=${msg.slot}`);
-      const settingsKey = msg.slot === "input" ? "currentInputPresetId" : "currentPresetId";
-      await updateSettings(ctx.userId, { [settingsKey]: copy.id });
-      await pushPresets(ctx.userId, ctx.send);
-      ctx.send({ type: "preset", preset: copy });
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc duplicate-preset: FAILED for id="${msg.id}": ${error}`);
-      spindle.log.warn(`[Hone] duplicate-preset failed: ${error}`);
-      ctx.send({ type: "preset-import-result", success: false, error });
-    }
-  },
-  async "set-active-preset"(msg, ctx) {
-    debug(ctx.userId, `ipc set-active-preset: id="${msg.id}" slot=${msg.slot}`);
-    const preset = await getPreset(ctx.userId, msg.id);
-    if (!preset) {
-      debug(ctx.userId, `ipc set-active-preset: preset "${msg.id}" not found, ignoring`);
-      spindle.log.warn(`[Hone] set-active-preset: preset "${msg.id}" not found`);
-      return;
-    }
-    debug(ctx.userId, `ipc set-active-preset: activated id="${preset.id}" name="${preset.name}" strategy=${preset.strategy}`);
-    const settingsKey = msg.slot === "input" ? "currentInputPresetId" : "currentPresetId";
-    await updateSettings(ctx.userId, { [settingsKey]: msg.id });
-    await pushPresets(ctx.userId, ctx.send);
-    ctx.send({ type: "preset", preset });
-  },
-  async "export-preset"(msg, ctx) {
-    debug(ctx.userId, `ipc export-preset: id="${msg.id}"`);
-    try {
-      const exported = await exportPreset(ctx.userId, msg.id);
-      debug(ctx.userId, `ipc export-preset: exported id="${exported.id}" name="${exported.name}" size=${exported.json.length} bytes`);
-      ctx.send({
-        type: "preset-exported",
-        id: exported.id,
-        name: exported.name,
-        json: exported.json
-      });
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc export-preset: FAILED for id="${msg.id}": ${error}`);
-      spindle.log.warn(`[Hone] export-preset failed: ${error}`);
-      ctx.send({ type: "preset-import-result", success: false, error });
-    }
-  },
-  async "import-preset"(msg, ctx) {
-    debug(ctx.userId, `ipc import-preset: ${msg.json.length} bytes slot=${msg.slot}`);
-    try {
-      const imported = await importPreset(ctx.userId, msg.json, msg.slot);
-      debug(ctx.userId, `ipc import-preset: imported id="${imported.id}" name="${imported.name}" strategy=${imported.strategy}, activating`);
-      const settingsKey = msg.slot === "input" ? "currentInputPresetId" : "currentPresetId";
-      await updateSettings(ctx.userId, { [settingsKey]: imported.id });
-      await pushPresets(ctx.userId, ctx.send);
-      ctx.send({ type: "preset", preset: imported });
-      ctx.send({ type: "preset-import-result", success: true, id: imported.id });
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc import-preset: FAILED: ${error}`);
-      spindle.log.warn(`[Hone] import-preset failed: ${error}`);
-      ctx.send({ type: "preset-import-result", success: false, error });
-    }
-  },
-  async "preview-stage"(msg, ctx) {
-    const previewChatId = msg.chatId || await getActiveChatIdFor(ctx.userId) || undefined;
-    debug(ctx.userId, `ipc preview-stage: slot=${msg.slot} path=${JSON.stringify(msg.path)} stageIndex=${msg.stageIndex} chatId=${previewChatId?.slice(0, 8) || "none"}`);
-    try {
-      const settings = await getSettings(ctx.userId);
-      const presetId = msg.slot === "input" ? settings.currentInputPresetId : settings.currentPresetId;
-      const preset = await getPreset(ctx.userId, presetId);
+    },
+    async "get-preset"(msg, ctx) {
+      debug(ctx.userId, `ipc get-preset: id="${msg.id}"`);
+      const preset = await getPreset(ctx.userId, msg.id);
       if (!preset) {
-        debug(ctx.userId, `ipc preview-stage: no active ${msg.slot} preset (id="${presetId}")`);
-        spindle.log.warn(`[Hone] preview-stage: no active ${msg.slot} preset`);
+        debug(ctx.userId, `ipc get-preset: "${msg.id}" not found, falling back`);
+        await pushPresets(ctx.userId, ctx.send);
         return;
       }
-      const pipeline = msg.path.kind === "pipeline" ? preset.pipeline : msg.path.kind === "proposal" ? preset.parallel?.proposals[msg.path.proposalIndex] : preset.parallel?.aggregator;
-      if (!pipeline) {
-        debug(ctx.userId, `ipc preview-stage: pipeline not found for path=${JSON.stringify(msg.path)} (preset.strategy=${preset.strategy})`);
-        spindle.log.warn(`[Hone] preview-stage: pipeline not found for path ${JSON.stringify(msg.path)}`);
+      ctx.send({ type: "preset", preset });
+    },
+    async "save-preset"(msg, ctx) {
+      const p = msg.preset;
+      const stageCount = p.strategy === "pipeline" ? p.pipeline?.stages.length ?? 0 : (p.parallel?.proposals.reduce((n, pr) => n + pr.stages.length, 0) ?? 0) + (p.parallel?.aggregator.stages.length ?? 0);
+      debug(ctx.userId, `ipc save-preset: id="${p.id}" name="${p.name}" slot=${p.slot} strategy=${p.strategy} prompts=${p.prompts.length} head=${p.headCollection.length} stages=${stageCount} shield=${p.shieldLiteralBlocks}`);
+      try {
+        await savePreset(ctx.userId, msg.preset);
+        debug(ctx.userId, `ipc save-preset: persisted id="${p.id}"`);
+        await pushPresets(ctx.userId, ctx.send);
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc save-preset: FAILED for id="${p.id}": ${error}`);
+        spindle.log.warn(`[Hone] save-preset failed: ${error}`);
+        ctx.send({ type: "preset-import-result", success: false, error });
+      }
+    },
+    async "delete-preset"(msg, ctx) {
+      debug(ctx.userId, `ipc delete-preset: id="${msg.id}"`);
+      try {
+        await deletePreset(ctx.userId, msg.id);
+        debug(ctx.userId, `ipc delete-preset: deleted id="${msg.id}"`);
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc delete-preset: FAILED for id="${msg.id}": ${error}`);
+        spindle.log.warn(`[Hone] delete-preset failed: ${error}`);
+        ctx.send({ type: "refine-error", messageId: "", error: `Failed to delete preset: ${error}` });
+        await pushPresets(ctx.userId, ctx.send);
         return;
       }
-      const stage = pipeline.stages[msg.stageIndex];
-      if (!stage) {
-        debug(ctx.userId, `ipc preview-stage: stage ${msg.stageIndex} out of bounds (pipeline has ${pipeline.stages.length} stages)`);
-        spindle.log.warn(`[Hone] preview-stage: stage ${msg.stageIndex} not found`);
+      const settings = await getSettings(ctx.userId);
+      const fallbacks = {};
+      if (settings.currentPresetId === msg.id)
+        fallbacks.currentPresetId = DEFAULT_ACTIVE_PRESET_ID;
+      if (settings.currentInputPresetId === msg.id)
+        fallbacks.currentInputPresetId = DEFAULT_INPUT_ACTIVE_PRESET_ID;
+      if (Object.keys(fallbacks).length > 0) {
+        debug(ctx.userId, `ipc delete-preset: patching active selections after delete -> ${JSON.stringify(fallbacks)}`);
+        await updateSettings(ctx.userId, fallbacks);
+      }
+      await pushPresets(ctx.userId, ctx.send);
+    },
+    async "duplicate-preset"(msg, ctx) {
+      debug(ctx.userId, `ipc duplicate-preset: source="${msg.id}" slot=${msg.slot}`);
+      try {
+        const copy = await duplicatePreset(ctx.userId, msg.id);
+        debug(ctx.userId, `ipc duplicate-preset: created copy id="${copy.id}" name="${copy.name}" from "${msg.id}", activating in slot=${msg.slot}`);
+        const settingsKey = msg.slot === "input" ? "currentInputPresetId" : "currentPresetId";
+        await updateSettings(ctx.userId, { [settingsKey]: copy.id });
+        await pushPresets(ctx.userId, ctx.send);
+        ctx.send({ type: "preset", preset: copy });
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc duplicate-preset: FAILED for id="${msg.id}": ${error}`);
+        spindle.log.warn(`[Hone] duplicate-preset failed: ${error}`);
+        ctx.send({ type: "preset-import-result", success: false, error });
+      }
+    },
+    async "set-active-preset"(msg, ctx) {
+      debug(ctx.userId, `ipc set-active-preset: id="${msg.id}" slot=${msg.slot}`);
+      const preset = await getPreset(ctx.userId, msg.id);
+      if (!preset) {
+        debug(ctx.userId, `ipc set-active-preset: preset "${msg.id}" not found, ignoring`);
+        spindle.log.warn(`[Hone] set-active-preset: preset "${msg.id}" not found`);
         return;
       }
-      const proposals = msg.path.kind === "aggregator" && preset.parallel ? preset.parallel.proposals.map((_, i) => `<proposal ${i + 1} output: placeholder since no LLM was called for the preview>`) : undefined;
-      const result = await previewStage(preset, stage, msg.stageIndex, pipeline.stages.length, ctx.userId, proposals, previewChatId, msg.slot);
-      ctx.send({
-        type: "preview-result",
-        path: msg.path,
-        stageIndex: msg.stageIndex,
-        messages: result.messages,
-        diagnostics: result.diagnostics
-      });
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc preview-stage: FAILED: ${error}`);
-      spindle.log.warn(`[Hone] preview-stage failed: ${error}`);
+      debug(ctx.userId, `ipc set-active-preset: activated id="${preset.id}" name="${preset.name}" strategy=${preset.strategy}`);
+      const settingsKey = msg.slot === "input" ? "currentInputPresetId" : "currentPresetId";
+      await updateSettings(ctx.userId, { [settingsKey]: msg.id });
+      await pushPresets(ctx.userId, ctx.send);
+      ctx.send({ type: "preset", preset });
+    },
+    async "export-preset"(msg, ctx) {
+      debug(ctx.userId, `ipc export-preset: id="${msg.id}"`);
+      try {
+        const exported = await exportPreset(ctx.userId, msg.id);
+        debug(ctx.userId, `ipc export-preset: exported id="${exported.id}" name="${exported.name}" size=${exported.json.length} bytes`);
+        ctx.send({
+          type: "preset-exported",
+          id: exported.id,
+          name: exported.name,
+          json: exported.json
+        });
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc export-preset: FAILED for id="${msg.id}": ${error}`);
+        spindle.log.warn(`[Hone] export-preset failed: ${error}`);
+        ctx.send({ type: "preset-import-result", success: false, error });
+      }
+    },
+    async "import-preset"(msg, ctx) {
+      debug(ctx.userId, `ipc import-preset: ${msg.json.length} bytes slot=${msg.slot}`);
+      try {
+        const imported = await importPreset(ctx.userId, msg.json, msg.slot);
+        debug(ctx.userId, `ipc import-preset: imported id="${imported.id}" name="${imported.name}" strategy=${imported.strategy}, activating`);
+        const settingsKey = msg.slot === "input" ? "currentInputPresetId" : "currentPresetId";
+        await updateSettings(ctx.userId, { [settingsKey]: imported.id });
+        await pushPresets(ctx.userId, ctx.send);
+        ctx.send({ type: "preset", preset: imported });
+        ctx.send({ type: "preset-import-result", success: true, id: imported.id });
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc import-preset: FAILED: ${error}`);
+        spindle.log.warn(`[Hone] import-preset failed: ${error}`);
+        ctx.send({ type: "preset-import-result", success: false, error });
+      }
+    },
+    async "preview-stage"(msg, ctx) {
+      const previewChatId = msg.chatId || await getActiveChatIdFor(ctx.userId) || undefined;
+      debug(ctx.userId, `ipc preview-stage: slot=${msg.slot} path=${JSON.stringify(msg.path)} stageIndex=${msg.stageIndex} chatId=${previewChatId?.slice(0, 8) || "none"}`);
+      try {
+        const settings = await getSettings(ctx.userId);
+        const presetId = msg.slot === "input" ? settings.currentInputPresetId : settings.currentPresetId;
+        const preset = await getPreset(ctx.userId, presetId);
+        if (!preset) {
+          debug(ctx.userId, `ipc preview-stage: no active ${msg.slot} preset (id="${presetId}")`);
+          spindle.log.warn(`[Hone] preview-stage: no active ${msg.slot} preset`);
+          return;
+        }
+        const pipeline = msg.path.kind === "pipeline" ? preset.pipeline : msg.path.kind === "proposal" ? preset.parallel?.proposals[msg.path.proposalIndex] : preset.parallel?.aggregator;
+        if (!pipeline) {
+          debug(ctx.userId, `ipc preview-stage: pipeline not found for path=${JSON.stringify(msg.path)} (preset.strategy=${preset.strategy})`);
+          spindle.log.warn(`[Hone] preview-stage: pipeline not found for path ${JSON.stringify(msg.path)}`);
+          return;
+        }
+        const stage = pipeline.stages[msg.stageIndex];
+        if (!stage) {
+          debug(ctx.userId, `ipc preview-stage: stage ${msg.stageIndex} out of bounds (pipeline has ${pipeline.stages.length} stages)`);
+          spindle.log.warn(`[Hone] preview-stage: stage ${msg.stageIndex} not found`);
+          return;
+        }
+        const proposals = msg.path.kind === "aggregator" && preset.parallel ? preset.parallel.proposals.map((_, i) => `<proposal ${i + 1} output: placeholder since no LLM was called for the preview>`) : undefined;
+        const result = await previewStage(preset, stage, msg.stageIndex, pipeline.stages.length, ctx.userId, proposals, previewChatId, msg.slot);
+        ctx.send({
+          type: "preview-result",
+          path: msg.path,
+          stageIndex: msg.stageIndex,
+          messages: result.messages,
+          diagnostics: result.diagnostics
+        });
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc preview-stage: FAILED: ${error}`);
+        spindle.log.warn(`[Hone] preview-stage failed: ${error}`);
+      }
     }
-  }
-};
+  };
+});
 
 // src/backend/handlers/profiles.ts
-var profileHandlers = {
-  async "list-model-profiles"(_msg, ctx) {
-    debug(ctx.userId, `ipc list-model-profiles: fetching`);
-    const profiles = await listModelProfiles(ctx.userId);
-    debug(ctx.userId, `ipc list-model-profiles: returning ${profiles.length} profile(s) ids=[${profiles.map((p) => p.id).join(",")}]`);
-    ctx.send({ type: "model-profiles", profiles });
-  },
-  async "get-model-profile"(msg, ctx) {
-    debug(ctx.userId, `ipc get-model-profile: id="${msg.id}"`);
-    if (msg.id === DEFAULT_PROFILE_ID) {
-      debug(ctx.userId, `ipc get-model-profile: returning virtual default profile`);
+var profileHandlers;
+var init_profiles = __esm(() => {
+  init_model_profiles();
+  init_settings();
+  init_hlog();
+  profileHandlers = {
+    async "list-model-profiles"(_msg, ctx) {
+      debug(ctx.userId, `ipc list-model-profiles: fetching`);
+      const profiles = await listModelProfiles(ctx.userId);
+      debug(ctx.userId, `ipc list-model-profiles: returning ${profiles.length} profile(s) ids=[${profiles.map((p) => p.id).join(",")}]`);
+      ctx.send({ type: "model-profiles", profiles });
+    },
+    async "get-model-profile"(msg, ctx) {
+      debug(ctx.userId, `ipc get-model-profile: id="${msg.id}"`);
+      if (msg.id === DEFAULT_PROFILE_ID) {
+        debug(ctx.userId, `ipc get-model-profile: returning virtual default profile`);
+        ctx.send({ type: "model-profile", profile: getDefaultProfile() });
+        return;
+      }
+      const profile = await getModelProfile(ctx.userId, msg.id);
+      if (profile) {
+        debug(ctx.userId, `ipc get-model-profile: hit id="${msg.id}" name="${profile.name}" connection="${profile.connectionProfileId || "(default)"}"`);
+        ctx.send({ type: "model-profile", profile });
+        return;
+      }
+      debug(ctx.userId, `ipc get-model-profile: "${msg.id}" not found, falling back to default`);
       ctx.send({ type: "model-profile", profile: getDefaultProfile() });
-      return;
-    }
-    const profile = await getModelProfile(ctx.userId, msg.id);
-    if (profile) {
-      debug(ctx.userId, `ipc get-model-profile: hit id="${msg.id}" name="${profile.name}" connection="${profile.connectionProfileId || "(default)"}"`);
+      const settings = await getSettings(ctx.userId);
+      if (settings.activeModelProfileId === msg.id) {
+        debug(ctx.userId, `ipc get-model-profile: active profile was the missing id, clearing activeModelProfileId`);
+        await updateSettings(ctx.userId, { activeModelProfileId: "" });
+        ctx.send({ type: "settings", settings: { ...settings, activeModelProfileId: "" } });
+      }
+    },
+    async "create-model-profile"(msg, ctx) {
+      debug(ctx.userId, `ipc create-model-profile: connectionProfileId="${msg.connectionProfileId || "(default)"}" name="${msg.name}"`);
+      const profile = await createModelProfile(ctx.userId, msg.connectionProfileId, msg.name);
+      debug(ctx.userId, `ipc create-model-profile: created id="${profile.id}" activating`);
       ctx.send({ type: "model-profile", profile });
-      return;
-    }
-    debug(ctx.userId, `ipc get-model-profile: "${msg.id}" not found, falling back to default`);
-    ctx.send({ type: "model-profile", profile: getDefaultProfile() });
-    const settings = await getSettings(ctx.userId);
-    if (settings.activeModelProfileId === msg.id) {
-      debug(ctx.userId, `ipc get-model-profile: active profile was the missing id, clearing activeModelProfileId`);
-      await updateSettings(ctx.userId, { activeModelProfileId: "" });
-      ctx.send({ type: "settings", settings: { ...settings, activeModelProfileId: "" } });
-    }
-  },
-  async "create-model-profile"(msg, ctx) {
-    debug(ctx.userId, `ipc create-model-profile: connectionProfileId="${msg.connectionProfileId || "(default)"}" name="${msg.name}"`);
-    const profile = await createModelProfile(ctx.userId, msg.connectionProfileId, msg.name);
-    debug(ctx.userId, `ipc create-model-profile: created id="${profile.id}" activating`);
-    ctx.send({ type: "model-profile", profile });
-    await updateSettings(ctx.userId, { activeModelProfileId: profile.id });
-    const updatedSettings = await getSettings(ctx.userId);
-    ctx.send({ type: "settings", settings: updatedSettings });
-    ctx.send({ type: "model-profiles", profiles: await listModelProfiles(ctx.userId) });
-  },
-  async "save-model-profile"(msg, ctx) {
-    debug(ctx.userId, `ipc save-model-profile: id="${msg.profile.id}" name="${msg.profile.name}" connection="${msg.profile.connectionProfileId || "(default)"}" reasoning=${JSON.stringify(msg.profile.reasoning)}`);
-    try {
-      await saveModelProfile(ctx.userId, msg.profile);
-      debug(ctx.userId, `ipc save-model-profile: persisted id="${msg.profile.id}"`);
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc save-model-profile: FAILED for id="${msg.profile.id}": ${error}`);
-      spindle.log.warn(`[Hone] save-model-profile failed: ${error}`);
-      throw err;
-    }
-    ctx.send({ type: "model-profile", profile: msg.profile });
-    ctx.send({ type: "model-profiles", profiles: await listModelProfiles(ctx.userId) });
-  },
-  async "delete-model-profile"(msg, ctx) {
-    debug(ctx.userId, `ipc delete-model-profile: id="${msg.id}"`);
-    try {
-      await deleteModelProfile(ctx.userId, msg.id);
-      debug(ctx.userId, `ipc delete-model-profile: deleted id="${msg.id}"`);
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc delete-model-profile: FAILED for id="${msg.id}": ${error}`);
-      spindle.log.warn(`[Hone] delete-model-profile failed: ${error}`);
-      throw err;
-    }
-    const settings = await getSettings(ctx.userId);
-    if (settings.activeModelProfileId === msg.id) {
-      debug(ctx.userId, `ipc delete-model-profile: cleared activeModelProfileId (pointed at deleted id)`);
-      await updateSettings(ctx.userId, { activeModelProfileId: "" });
+      await updateSettings(ctx.userId, { activeModelProfileId: profile.id });
       const updatedSettings = await getSettings(ctx.userId);
       ctx.send({ type: "settings", settings: updatedSettings });
+      ctx.send({ type: "model-profiles", profiles: await listModelProfiles(ctx.userId) });
+    },
+    async "save-model-profile"(msg, ctx) {
+      debug(ctx.userId, `ipc save-model-profile: id="${msg.profile.id}" name="${msg.profile.name}" connection="${msg.profile.connectionProfileId || "(default)"}" reasoning=${JSON.stringify(msg.profile.reasoning)}`);
+      try {
+        await saveModelProfile(ctx.userId, msg.profile);
+        debug(ctx.userId, `ipc save-model-profile: persisted id="${msg.profile.id}"`);
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc save-model-profile: FAILED for id="${msg.profile.id}": ${error}`);
+        spindle.log.warn(`[Hone] save-model-profile failed: ${error}`);
+        throw err;
+      }
+      ctx.send({ type: "model-profile", profile: msg.profile });
+      ctx.send({ type: "model-profiles", profiles: await listModelProfiles(ctx.userId) });
+    },
+    async "delete-model-profile"(msg, ctx) {
+      debug(ctx.userId, `ipc delete-model-profile: id="${msg.id}"`);
+      try {
+        await deleteModelProfile(ctx.userId, msg.id);
+        debug(ctx.userId, `ipc delete-model-profile: deleted id="${msg.id}"`);
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc delete-model-profile: FAILED for id="${msg.id}": ${error}`);
+        spindle.log.warn(`[Hone] delete-model-profile failed: ${error}`);
+        throw err;
+      }
+      const settings = await getSettings(ctx.userId);
+      if (settings.activeModelProfileId === msg.id) {
+        debug(ctx.userId, `ipc delete-model-profile: cleared activeModelProfileId (pointed at deleted id)`);
+        await updateSettings(ctx.userId, { activeModelProfileId: "" });
+        const updatedSettings = await getSettings(ctx.userId);
+        ctx.send({ type: "settings", settings: updatedSettings });
+      }
+      ctx.send({ type: "model-profiles", profiles: await listModelProfiles(ctx.userId) });
+    },
+    async "duplicate-model-profile"(msg, ctx) {
+      debug(ctx.userId, `ipc duplicate-model-profile: id="${msg.id}"`);
+      const dup = msg.id === DEFAULT_PROFILE_ID ? await createModelProfile(ctx.userId, "", "New Profile") : await duplicateModelProfile(ctx.userId, msg.id);
+      if (!dup) {
+        debug(ctx.userId, `ipc duplicate-model-profile: source "${msg.id}" not found`);
+        return;
+      }
+      debug(ctx.userId, `ipc duplicate-model-profile: created copy id="${dup.id}" name="${dup.name}" (from "${msg.id}")`);
+      await updateSettings(ctx.userId, { activeModelProfileId: dup.id });
+      const updatedSettings = await getSettings(ctx.userId);
+      ctx.send({ type: "settings", settings: updatedSettings });
+      ctx.send({ type: "model-profile", profile: dup });
+      ctx.send({ type: "model-profiles", profiles: await listModelProfiles(ctx.userId) });
     }
-    ctx.send({ type: "model-profiles", profiles: await listModelProfiles(ctx.userId) });
-  },
-  async "duplicate-model-profile"(msg, ctx) {
-    debug(ctx.userId, `ipc duplicate-model-profile: id="${msg.id}"`);
-    const dup = msg.id === DEFAULT_PROFILE_ID ? await createModelProfile(ctx.userId, "", "New Profile") : await duplicateModelProfile(ctx.userId, msg.id);
-    if (!dup) {
-      debug(ctx.userId, `ipc duplicate-model-profile: source "${msg.id}" not found`);
-      return;
-    }
-    debug(ctx.userId, `ipc duplicate-model-profile: created copy id="${dup.id}" name="${dup.name}" (from "${msg.id}")`);
-    await updateSettings(ctx.userId, { activeModelProfileId: dup.id });
-    const updatedSettings = await getSettings(ctx.userId);
-    ctx.send({ type: "settings", settings: updatedSettings });
-    ctx.send({ type: "model-profile", profile: dup });
-    ctx.send({ type: "model-profiles", profiles: await listModelProfiles(ctx.userId) });
-  }
-};
+  };
+});
 
 // src/backend/handlers/pov.ts
-var povHandlers = {
-  async "list-pov-presets"(_msg, ctx) {
-    debug(ctx.userId, `ipc list-pov-presets: fetching`);
-    const presets = await listPovPresets(ctx.userId);
-    const builtInCount = presets.filter((p) => p.builtIn).length;
-    debug(ctx.userId, `ipc list-pov-presets: returning ${presets.length} preset(s) (${builtInCount} built-in, ${presets.length - builtInCount} custom)`);
-    ctx.send({ type: "pov-presets", presets });
-  },
-  async "save-pov-preset"(msg, ctx) {
-    debug(ctx.userId, `ipc save-pov-preset: id="${msg.preset.id}" name="${msg.preset.name}" contentLen=${msg.preset.content.length}`);
-    try {
-      if (isBuiltInPovPresetId(msg.preset.id)) {
-        throw new Error(`Cannot save over built-in POV preset "${msg.preset.id}"; duplicate it first.`);
+var povHandlers;
+var init_pov = __esm(() => {
+  init_pov_presets();
+  init_settings();
+  init_hlog();
+  povHandlers = {
+    async "list-pov-presets"(_msg, ctx) {
+      debug(ctx.userId, `ipc list-pov-presets: fetching`);
+      const presets = await listPovPresets(ctx.userId);
+      const builtInCount = presets.filter((p) => p.builtIn).length;
+      debug(ctx.userId, `ipc list-pov-presets: returning ${presets.length} preset(s) (${builtInCount} built-in, ${presets.length - builtInCount} custom)`);
+      ctx.send({ type: "pov-presets", presets });
+    },
+    async "save-pov-preset"(msg, ctx) {
+      debug(ctx.userId, `ipc save-pov-preset: id="${msg.preset.id}" name="${msg.preset.name}" contentLen=${msg.preset.content.length}`);
+      try {
+        if (isBuiltInPovPresetId(msg.preset.id)) {
+          throw new Error(`Cannot save over built-in POV preset "${msg.preset.id}"; duplicate it first.`);
+        }
+        await savePovPreset(ctx.userId, msg.preset);
+        debug(ctx.userId, `ipc save-pov-preset: persisted id="${msg.preset.id}"`);
+        ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc save-pov-preset: FAILED for id="${msg.preset.id}": ${error}`);
+        spindle.log.warn(`[Hone] save-pov-preset failed: ${error}`);
+        ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
+        ctx.send({ type: "pov-preset-error", error: `Failed to save POV preset: ${error}` });
       }
-      await savePovPreset(ctx.userId, msg.preset);
-      debug(ctx.userId, `ipc save-pov-preset: persisted id="${msg.preset.id}"`);
-      ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc save-pov-preset: FAILED for id="${msg.preset.id}": ${error}`);
-      spindle.log.warn(`[Hone] save-pov-preset failed: ${error}`);
-      ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
-      ctx.send({ type: "pov-preset-error", error: `Failed to save POV preset: ${error}` });
-    }
-  },
-  async "delete-pov-preset"(msg, ctx) {
-    debug(ctx.userId, `ipc delete-pov-preset: id="${msg.id}"`);
-    try {
-      if (isBuiltInPovPresetId(msg.id)) {
-        throw new Error(`Cannot delete built-in POV preset "${msg.id}".`);
+    },
+    async "delete-pov-preset"(msg, ctx) {
+      debug(ctx.userId, `ipc delete-pov-preset: id="${msg.id}"`);
+      try {
+        if (isBuiltInPovPresetId(msg.id)) {
+          throw new Error(`Cannot delete built-in POV preset "${msg.id}".`);
+        }
+        await deletePovPreset(ctx.userId, msg.id);
+        const settings = await getSettings(ctx.userId);
+        const patch = {};
+        if (settings.pov === msg.id)
+          patch.pov = DEFAULT_POV_PRESET_ID;
+        if (settings.userPov === msg.id)
+          patch.userPov = DEFAULT_USER_POV_PRESET_ID;
+        if (Object.keys(patch).length > 0) {
+          debug(ctx.userId, `ipc delete-pov-preset: patching active selection(s) -> ${JSON.stringify(patch)}`);
+          const updated = await updateSettings(ctx.userId, patch);
+          ctx.send({ type: "settings", settings: updated });
+        } else {
+          debug(ctx.userId, `ipc delete-pov-preset: no active selection pointed at id="${msg.id}"`);
+        }
+        ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc delete-pov-preset: FAILED for id="${msg.id}": ${error}`);
+        spindle.log.warn(`[Hone] delete-pov-preset failed: ${error}`);
+        ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
+        ctx.send({ type: "pov-preset-error", error: `Failed to delete POV preset: ${error}` });
       }
-      await deletePovPreset(ctx.userId, msg.id);
-      const settings = await getSettings(ctx.userId);
-      const patch = {};
-      if (settings.pov === msg.id)
-        patch.pov = DEFAULT_POV_PRESET_ID;
-      if (settings.userPov === msg.id)
-        patch.userPov = DEFAULT_USER_POV_PRESET_ID;
-      if (Object.keys(patch).length > 0) {
-        debug(ctx.userId, `ipc delete-pov-preset: patching active selection(s) -> ${JSON.stringify(patch)}`);
-        const updated = await updateSettings(ctx.userId, patch);
+    },
+    async "duplicate-pov-preset"(msg, ctx) {
+      debug(ctx.userId, `ipc duplicate-pov-preset: id="${msg.id}" slot=${msg.slot}`);
+      try {
+        const copy = await duplicatePovPreset(ctx.userId, msg.id);
+        debug(ctx.userId, `ipc duplicate-pov-preset: created copy id="${copy.id}" name="${copy.name}" (from "${msg.id}")`);
+        const settingsKey = msg.slot === "input" ? "userPov" : "pov";
+        const updated = await updateSettings(ctx.userId, { [settingsKey]: copy.id });
         ctx.send({ type: "settings", settings: updated });
-      } else {
-        debug(ctx.userId, `ipc delete-pov-preset: no active selection pointed at id="${msg.id}"`);
+        ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc duplicate-pov-preset: FAILED for id="${msg.id}": ${error}`);
+        spindle.log.warn(`[Hone] duplicate-pov-preset failed: ${error}`);
+        ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
+        ctx.send({ type: "pov-preset-error", error: `Failed to duplicate POV preset: ${error}` });
       }
-      ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc delete-pov-preset: FAILED for id="${msg.id}": ${error}`);
-      spindle.log.warn(`[Hone] delete-pov-preset failed: ${error}`);
-      ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
-      ctx.send({ type: "pov-preset-error", error: `Failed to delete POV preset: ${error}` });
     }
-  },
-  async "duplicate-pov-preset"(msg, ctx) {
-    debug(ctx.userId, `ipc duplicate-pov-preset: id="${msg.id}" slot=${msg.slot}`);
-    try {
-      const copy = await duplicatePovPreset(ctx.userId, msg.id);
-      debug(ctx.userId, `ipc duplicate-pov-preset: created copy id="${copy.id}" name="${copy.name}" (from "${msg.id}")`);
-      const settingsKey = msg.slot === "input" ? "userPov" : "pov";
-      const updated = await updateSettings(ctx.userId, { [settingsKey]: copy.id });
-      ctx.send({ type: "settings", settings: updated });
-      ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc duplicate-pov-preset: FAILED for id="${msg.id}": ${error}`);
-      spindle.log.warn(`[Hone] duplicate-pov-preset failed: ${error}`);
-      ctx.send({ type: "pov-presets", presets: await listPovPresets(ctx.userId) });
-      ctx.send({ type: "pov-preset-error", error: `Failed to duplicate POV preset: ${error}` });
-    }
-  }
-};
+  };
+});
 
 // src/backend/handlers/settings.ts
-var settingsHandlers = {
-  async "get-settings"(_msg, ctx) {
-    debug(ctx.userId, `ipc get-settings: loading`);
-    const settings = await getSettings(ctx.userId);
-    debug(ctx.userId, `ipc get-settings: returning activeModelProfileId="${settings.activeModelProfileId}" currentPresetId="${settings.currentPresetId}" currentInputPresetId="${settings.currentInputPresetId}" enabled=${settings.enabled} autoRefine=${settings.autoRefine} debugLogging=${settings.debugLogging}`);
-    ctx.send({ type: "settings", settings });
-  },
-  async "update-settings"(msg, ctx) {
-    const keys = Object.keys(msg.settings);
-    debug(ctx.userId, `ipc update-settings: keys=[${keys.join(",")}] values=${JSON.stringify(msg.settings)}`);
-    const updated = await updateSettings(ctx.userId, msg.settings);
-    ctx.send({ type: "settings", settings: updated });
-    if ("debugLogging" in msg.settings || "debugLogMaxEntries" in msg.settings) {
+var settingsHandlers;
+var init_settings2 = __esm(() => {
+  init_settings();
+  init_stats();
+  init_chat_state();
+  init_permissions();
+  init_hlog();
+  settingsHandlers = {
+    async "get-settings"(_msg, ctx) {
+      debug(ctx.userId, `ipc get-settings: loading`);
+      const settings = await getSettings(ctx.userId);
+      debug(ctx.userId, `ipc get-settings: returning activeModelProfileId="${settings.activeModelProfileId}" currentPresetId="${settings.currentPresetId}" currentInputPresetId="${settings.currentInputPresetId}" enabled=${settings.enabled} autoRefine=${settings.autoRefine} debugLogging=${settings.debugLogging}`);
+      ctx.send({ type: "settings", settings });
+    },
+    async "update-settings"(msg, ctx) {
+      const keys = Object.keys(msg.settings);
+      debug(ctx.userId, `ipc update-settings: keys=[${keys.join(",")}] values=${JSON.stringify(msg.settings)}`);
+      const updated = await updateSettings(ctx.userId, msg.settings);
+      ctx.send({ type: "settings", settings: updated });
+      if ("debugLogging" in msg.settings || "debugLogMaxEntries" in msg.settings) {
+        const stats = bufferStats(ctx.userId);
+        debug(ctx.userId, `ipc update-settings: debug buffer state enabled=${stats.enabled} count=${stats.count}/${stats.capacity}`);
+        ctx.send({
+          type: "debug-logs",
+          formatted: formatLogs(ctx.userId),
+          count: stats.count,
+          capacity: stats.capacity,
+          enabled: stats.enabled
+        });
+      }
+    },
+    async "get-stats"(msg, ctx) {
+      debug(ctx.userId, `ipc get-stats: chatId=${msg.chatId.slice(0, 8)}`);
+      if (!hasPermission("chats")) {
+        debug(ctx.userId, `ipc get-stats: 'chats' permission missing, dropping`);
+        return;
+      }
+      const stats = await getStats(ctx.userId, msg.chatId);
+      debug(ctx.userId, `ipc get-stats: returning messagesRefined=${stats.messagesRefined} totalRefinements=${stats.totalRefinements} strategies=[${Object.keys(stats.byStrategy).join(",")}]`);
+      ctx.send({ type: "stats", stats });
+    },
+    async "get-connections"(_msg, ctx) {
+      debug(ctx.userId, `ipc get-connections: fetching`);
+      if (!hasPermission("generation")) {
+        debug(ctx.userId, `ipc get-connections: 'generation' permission missing, dropping (frontend select will show 'No connections available')`);
+        return;
+      }
+      try {
+        const conns = await spindle.connections.list(ctx.userId);
+        const mapped = (conns ?? []).map((c) => ({
+          id: c.id,
+          name: c.name,
+          provider: c.provider || "",
+          model: c.model || "",
+          is_default: !!c.is_default,
+          has_api_key: !!c.has_api_key
+        }));
+        const defaultCount = mapped.filter((c) => c.is_default).length;
+        const missingKeyCount = mapped.filter((c) => !c.has_api_key).length;
+        debug(ctx.userId, `ipc get-connections: returning ${mapped.length} connection(s), ${defaultCount} marked is_default, ${missingKeyCount} missing api_key`);
+        ctx.send({ type: "connections", connections: mapped });
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        debug(ctx.userId, `ipc get-connections: spindle.connections.list threw: ${error}`);
+        spindle.log.warn(`get-connections failed: ${error}`);
+        ctx.send({ type: "connections", connections: [], error });
+      }
+    },
+    async "get-active-chat"(_msg, ctx) {
+      debug(ctx.userId, `ipc get-active-chat: fetching`);
+      const chatId = await getActiveChatIdFor(ctx.userId);
+      debug(ctx.userId, `ipc get-active-chat: active chat = ${chatId || "none"}`);
+      if (!chatId) {
+        ctx.send({
+          type: "active-chat",
+          chatId: null,
+          lastMessageRefined: false,
+          lastAiMessageId: null,
+          refinedMessageIds: []
+        });
+        return;
+      }
+      const snap = await snapshotLastAiState(ctx.userId, chatId);
+      ctx.send({
+        type: "active-chat",
+        chatId,
+        lastMessageRefined: snap.refined,
+        lastAiMessageId: snap.messageId,
+        lastAiStages: snap.stages,
+        refinedMessageIds: snap.refinedMessageIds
+      });
+    }
+  };
+});
+
+// src/backend/handlers/debug.ts
+var debugHandlers;
+var init_debug = __esm(() => {
+  init_hlog();
+  debugHandlers = {
+    async "get-debug-logs"(_msg, ctx) {
       const stats = bufferStats(ctx.userId);
-      debug(ctx.userId, `ipc update-settings: debug buffer state enabled=${stats.enabled} count=${stats.count}/${stats.capacity}`);
+      debug(ctx.userId, `ipc get-debug-logs: formatting ${stats.count}/${stats.capacity} entries (enabled=${stats.enabled})`);
+      const formatted = formatLogs(ctx.userId);
+      ctx.send({
+        type: "debug-logs",
+        formatted,
+        count: stats.count,
+        capacity: stats.capacity,
+        enabled: stats.enabled
+      });
+    },
+    async "clear-debug-logs"(_msg, ctx) {
+      const before = bufferStats(ctx.userId);
+      clearLogs(ctx.userId);
+      debug(ctx.userId, `ipc clear-debug-logs: cleared ${before.count}/${before.capacity} entries`);
+      const stats = bufferStats(ctx.userId);
       ctx.send({
         type: "debug-logs",
         formatted: formatLogs(ctx.userId),
@@ -7143,188 +7440,20 @@ var settingsHandlers = {
         capacity: stats.capacity,
         enabled: stats.enabled
       });
+    },
+    async log(msg, ctx) {
+      if (msg.level === "error") {
+        spindle.log.warn(`[Hone][frontend] ERROR ${msg.msg}`);
+      }
+      debug(ctx.userId, `[frontend ${msg.level}] ${msg.msg}`);
     }
-  },
-  async "get-stats"(msg, ctx) {
-    debug(ctx.userId, `ipc get-stats: chatId=${msg.chatId.slice(0, 8)}`);
-    if (!hasPermission("chats")) {
-      debug(ctx.userId, `ipc get-stats: 'chats' permission missing, dropping`);
-      return;
-    }
-    const stats = await getStats(ctx.userId, msg.chatId);
-    debug(ctx.userId, `ipc get-stats: returning messagesRefined=${stats.messagesRefined} totalRefinements=${stats.totalRefinements} strategies=[${Object.keys(stats.byStrategy).join(",")}]`);
-    ctx.send({ type: "stats", stats });
-  },
-  async "get-connections"(_msg, ctx) {
-    debug(ctx.userId, `ipc get-connections: fetching`);
-    if (!hasPermission("generation")) {
-      debug(ctx.userId, `ipc get-connections: 'generation' permission missing, dropping (frontend select will show 'No connections available')`);
-      return;
-    }
-    try {
-      const conns = await spindle.connections.list(ctx.userId);
-      const mapped = (conns ?? []).map((c) => ({
-        id: c.id,
-        name: c.name,
-        provider: c.provider || "",
-        model: c.model || "",
-        is_default: !!c.is_default,
-        has_api_key: !!c.has_api_key
-      }));
-      const defaultCount = mapped.filter((c) => c.is_default).length;
-      const missingKeyCount = mapped.filter((c) => !c.has_api_key).length;
-      debug(ctx.userId, `ipc get-connections: returning ${mapped.length} connection(s), ${defaultCount} marked is_default, ${missingKeyCount} missing api_key`);
-      ctx.send({ type: "connections", connections: mapped });
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      debug(ctx.userId, `ipc get-connections: spindle.connections.list threw: ${error}`);
-      spindle.log.warn(`get-connections failed: ${error}`);
-      ctx.send({ type: "connections", connections: [], error });
-    }
-  },
-  async "get-active-chat"(_msg, ctx) {
-    debug(ctx.userId, `ipc get-active-chat: fetching`);
-    const chatId = await getActiveChatIdFor(ctx.userId);
-    debug(ctx.userId, `ipc get-active-chat: active chat = ${chatId || "none"}`);
-    if (!chatId) {
-      ctx.send({
-        type: "active-chat",
-        chatId: null,
-        lastMessageRefined: false,
-        lastAiMessageId: null,
-        refinedMessageIds: []
-      });
-      return;
-    }
-    const snap = await snapshotLastAiState(ctx.userId, chatId);
-    ctx.send({
-      type: "active-chat",
-      chatId,
-      lastMessageRefined: snap.refined,
-      lastAiMessageId: snap.messageId,
-      lastAiStages: snap.stages,
-      refinedMessageIds: snap.refinedMessageIds
-    });
-  }
-};
-
-// src/backend/handlers/debug.ts
-var debugHandlers = {
-  async "get-debug-logs"(_msg, ctx) {
-    const stats = bufferStats(ctx.userId);
-    debug(ctx.userId, `ipc get-debug-logs: formatting ${stats.count}/${stats.capacity} entries (enabled=${stats.enabled})`);
-    const formatted = formatLogs(ctx.userId);
-    ctx.send({
-      type: "debug-logs",
-      formatted,
-      count: stats.count,
-      capacity: stats.capacity,
-      enabled: stats.enabled
-    });
-  },
-  async "clear-debug-logs"(_msg, ctx) {
-    const before = bufferStats(ctx.userId);
-    clearLogs(ctx.userId);
-    debug(ctx.userId, `ipc clear-debug-logs: cleared ${before.count}/${before.capacity} entries`);
-    const stats = bufferStats(ctx.userId);
-    ctx.send({
-      type: "debug-logs",
-      formatted: formatLogs(ctx.userId),
-      count: stats.count,
-      capacity: stats.capacity,
-      enabled: stats.enabled
-    });
-  },
-  async log(msg, ctx) {
-    if (msg.level === "error") {
-      spindle.log.warn(`[Hone][frontend] ERROR ${msg.msg}`);
-    }
-    debug(ctx.userId, `[frontend ${msg.level}] ${msg.msg}`);
-  }
-};
-
-// src/backend/version-check.ts
-function compareVersions(a, b) {
-  const parse = (v) => {
-    const core = v.split(/[-+]/)[0];
-    return core.split(".").map((part) => {
-      const n = parseInt(part, 10);
-      return Number.isFinite(n) ? n : 0;
-    });
   };
-  const pa = parse(a);
-  const pb = parse(b);
-  const len = Math.max(pa.length, pb.length);
-  for (let i = 0;i < len; i++) {
-    const ai = pa[i] ?? 0;
-    const bi = pb[i] ?? 0;
-    if (ai > bi)
-      return 1;
-    if (ai < bi)
-      return -1;
-  }
-  return 0;
-}
-function checkHostVersion(hostVersion, minimum) {
-  if (!hostVersion) {
-    return {
-      needsUpdate: false,
-      hostVersion: null,
-      minimum,
-      message: `Lumiverse version could not be determined, skipping minimum-version check (required minimum ${minimum})`
-    };
-  }
-  const cmp = compareVersions(hostVersion, minimum);
-  if (cmp >= 0) {
-    return {
-      needsUpdate: false,
-      hostVersion,
-      minimum,
-      message: `Lumiverse ${hostVersion} satisfies Hone's minimum of ${minimum}`
-    };
-  }
-  return {
-    needsUpdate: true,
-    hostVersion,
-    minimum,
-    message: `Hone requires Lumiverse ${minimum} or newer, but this host is running ${hostVersion}. Some features may fail or behave unexpectedly. Update Lumiverse for the intended experience.`
-  };
-}
+});
 
 // src/backend/index.ts
 function sendTo(msg, userId) {
   spindle.sendToFrontend(msg, userId);
 }
-var allHandlers = {
-  ...refineHandlers,
-  ...presetHandlers,
-  ...profileHandlers,
-  ...povHandlers,
-  ...settingsHandlers,
-  ...debugHandlers
-};
-var dispatch = createDispatcher(allHandlers);
-spindle.onFrontendMessage(async (raw, userId) => {
-  const msg = validateIpcMessage(raw);
-  if (!msg) {
-    spindle.log.warn("Received invalid IPC message (missing type)");
-    return;
-  }
-  debug(userId, `ipc in: ${msg.type}${"chatId" in msg && typeof msg.chatId === "string" ? ` chatId=${msg.chatId.slice(0, 8)}` : ""}${"messageId" in msg && typeof msg.messageId === "string" ? ` msgId=${msg.messageId.slice(0, 8)}` : ""}`);
-  const rawSend = (m) => sendTo(m, userId);
-  const send = wrapSendWithVersionWarning(rawSend);
-  try {
-    await dispatch(msg, {
-      userId,
-      send
-    });
-  } catch (err) {
-    const error = err instanceof Error ? err.message : String(err);
-    debug(userId, `ipc dispatch: handler for '${msg.type}' threw: ${error}`);
-    spindle.log.warn(`IPC handler error (${msg.type}): ${error}`);
-  }
-});
-registerEvents(sendTo);
 async function captureHostVersions() {
   let backend = null;
   let frontend = null;
@@ -7341,59 +7470,80 @@ async function captureHostVersions() {
   setHostVersions(backend, frontend);
   return { backend, frontend };
 }
-var hostVersionCheck = null;
-function getHostVersionWarning() {
-  if (!hostVersionCheck || !hostVersionCheck.needsUpdate)
-    return null;
-  return hostVersionCheck;
-}
-function emitHostVersionWarning(userId, send) {
-  const warning = getHostVersionWarning();
-  if (!warning)
-    return;
-  debug(userId, `emitHostVersionWarning: nagging user (hostVersion=${warning.hostVersion ?? "unknown"} minimum=${warning.minimum})`);
-  send({
-    type: "host-version-warning",
-    hostVersion: warning.hostVersion,
-    minimum: warning.minimum,
-    message: warning.message
-  });
-}
-function wrapSendWithVersionWarning(send) {
-  const warning = getHostVersionWarning();
-  if (!warning)
-    return send;
-  return (m) => {
-    if (m.type === "refine-error" && m.error && m.error !== "ABORTED") {
-      send({ ...m, error: `${m.error}
-
-${warning.message}` });
-    } else if (m.type === "preset-import-result" && m.error) {
-      send({ ...m, error: `${m.error}
-
-${warning.message}` });
-    } else if (m.type === "pov-preset-error" && m.error) {
-      send({ ...m, error: `${m.error}
-
-${warning.message}` });
-    } else {
-      send(m);
-    }
-  };
-}
 async function init() {
   await initPermissions();
   const { backend, frontend } = await captureHostVersions();
-  hostVersionCheck = checkHostVersion(backend, HONE_MINIMUM_LUMIVERSE_VERSION);
-  const tag = hostVersionCheck.needsUpdate ? "WARN" : "ok";
-  spindle.log.info(`Hone v${HONE_VERSION} extension loaded (Lumiverse backend=${backend ?? "unknown"} frontend=${frontend ?? "unknown"}, min=${HONE_MINIMUM_LUMIVERSE_VERSION} ${tag})`);
-  if (hostVersionCheck.needsUpdate) {
-    spindle.log.warn(`[Hone] ${hostVersionCheck.message}`);
-  }
+  spindle.log.info(`Hone v${HONE_VERSION} loaded (Lumiverse backend=${backend} frontend=${frontend})`);
 }
-init();
-export {
-  wrapSendWithVersionWarning,
-  getHostVersionWarning,
-  emitHostVersionWarning
-};
+var allHandlers, dispatch;
+var init_backend = __esm(() => {
+  init_permissions();
+  init_events();
+  init_refine();
+  init_presets2();
+  init_profiles();
+  init_pov();
+  init_settings2();
+  init_debug();
+  init_constants();
+  init_hlog();
+  allHandlers = {
+    ...refineHandlers,
+    ...presetHandlers,
+    ...profileHandlers,
+    ...povHandlers,
+    ...settingsHandlers,
+    ...debugHandlers
+  };
+  dispatch = createDispatcher(allHandlers);
+  spindle.onFrontendMessage(async (raw, userId) => {
+    if (raw?.type === "lv_host_check")
+      return;
+    const msg = validateIpcMessage(raw);
+    if (!msg) {
+      spindle.log.warn("Received invalid IPC message (missing type)");
+      return;
+    }
+    debug(userId, `ipc in: ${msg.type}${"chatId" in msg && typeof msg.chatId === "string" ? ` chatId=${msg.chatId.slice(0, 8)}` : ""}${"messageId" in msg && typeof msg.messageId === "string" ? ` msgId=${msg.messageId.slice(0, 8)}` : ""}`);
+    const send = (m) => sendTo(m, userId);
+    try {
+      await dispatch(msg, {
+        userId,
+        send
+      });
+    } catch (err) {
+      const error = err instanceof Error ? err.message : String(err);
+      debug(userId, `ipc dispatch: handler for '${msg.type}' threw: ${error}`);
+      spindle.log.warn(`IPC handler error (${msg.type}): ${error}`);
+    }
+  });
+  registerEvents(sendTo);
+  init();
+});
+
+// src/host-backend.ts
+var supported = (spindle.host?.capabilities?.["account-scoped-rpc-pool-v1"] ?? 0) >= 1;
+var branch = null;
+if (supported)
+  await Promise.resolve().then(() => (init_backend(), {}));
+else {
+  let timer;
+  try {
+    const reported = await Promise.race([
+      spindle.version.getBranch(),
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve(null), 1000);
+      })
+    ]);
+    if (reported === "main" || reported === "staging")
+      branch = reported;
+  } catch {} finally {
+    clearTimeout(timer);
+  }
+  spindle.log.error(branch === "main" ? "Error! Please update your Lumiverse build. If you are up to date but still getting this error, you are on the wrong branch! Please switch to the staging branch of Lumiverse. You can do this in your operator settings menu. See the discord for help." : branch === "staging" ? "Error! Please update your Lumiverse staging build in Settings > Operator > Check for Updates." : "Error! Please update Lumiverse. The branch could not be identified as main or staging.");
+}
+spindle.onFrontendMessage((raw, userId, session) => {
+  if (!userId || raw?.type !== "lv_host_check")
+    return;
+  spindle.sendToFrontend({ type: "lv_host_support", supported, ...!supported && { branch } }, userId, session ? { frontendSessionId: session } : undefined);
+});

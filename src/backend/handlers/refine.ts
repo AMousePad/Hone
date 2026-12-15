@@ -8,17 +8,11 @@ import { getActiveChatIdFor, sendRefinedStateFor } from "../chat-state";
 import { getUndo, saveUndo } from "../../storage/undo";
 import { enqueueChatOperation } from "../../mutation/queue";
 import * as cancelRegistry from "../../generation/cancel";
-import { emitHostVersionWarning } from "../index";
 import * as hlog from "../../hlog";
 
 const REFINE_PERMS = ["chat_mutation", "chats", "generation"] as const;
 const UNDO_PERMS = ["chat_mutation", "chats"] as const;
 const VIEW_PERMS = ["chats"] as const;
-
-function beginUserAction(ctx: IpcCtx): IpcCtx {
-  emitHostVersionWarning(ctx.userId, ctx.send);
-  return ctx;
-}
 
 function requirePermissions(required: readonly string[], ctx: IpcCtx, messageId?: string): boolean {
   const missing = getMissingPermissions(required);
@@ -35,7 +29,6 @@ function requirePermissions(required: readonly string[], ctx: IpcCtx, messageId?
 
 export const refineHandlers: HandlerMap = {
   async refine(msg, ctx) {
-    ctx = beginUserAction(ctx);
     if (!requirePermissions(REFINE_PERMS, ctx, msg.messageId)) return;
     hlog.debug(ctx.userId, `Refining message ${msg.messageId} in chat ${msg.chatId}`);
     await refineSingle(msg.chatId, msg.messageId, ctx.userId, ctx.send);
@@ -43,7 +36,6 @@ export const refineHandlers: HandlerMap = {
   },
 
   async undo(msg, ctx) {
-    ctx = beginUserAction(ctx);
     if (!requirePermissions(UNDO_PERMS, ctx, msg.messageId)) return;
     hlog.debug(ctx.userId, `Undoing refinement for ${msg.messageId} in chat ${msg.chatId}`);
     await undoRefine(msg.chatId, msg.messageId, ctx.userId, ctx.send);
@@ -51,14 +43,12 @@ export const refineHandlers: HandlerMap = {
   },
 
   async "bulk-refine"(msg, ctx) {
-    ctx = beginUserAction(ctx);
     if (!requirePermissions(REFINE_PERMS, ctx)) return;
     hlog.debug(ctx.userId, `Bulk refining ${msg.messageIds.length} messages in chat ${msg.chatId}`);
     await refineBulk(msg.chatId, msg.messageIds, ctx.userId, ctx.send);
   },
 
   async enhance(msg, ctx) {
-    ctx = beginUserAction(ctx);
     const required = msg.mode === "post" ? REFINE_PERMS : (["chats", "generation"] as const);
     if (!requirePermissions(required, ctx)) return;
     hlog.debug(ctx.userId, `Enhancing user message in chat ${msg.chatId} (mode: ${msg.mode})`);
@@ -66,7 +56,6 @@ export const refineHandlers: HandlerMap = {
   },
 
   async "refine-last"(_msg, ctx) {
-    ctx = beginUserAction(ctx);
     if (!requirePermissions(REFINE_PERMS, ctx)) return;
     try {
       const chatId = await getActiveChatIdFor(ctx.userId);
@@ -99,7 +88,6 @@ export const refineHandlers: HandlerMap = {
   },
 
   async "undo-last"(_msg, ctx) {
-    ctx = beginUserAction(ctx);
     if (!requirePermissions(UNDO_PERMS, ctx)) return;
     try {
       const chatId = await getActiveChatIdFor(ctx.userId);
@@ -138,7 +126,6 @@ export const refineHandlers: HandlerMap = {
   },
 
   async "refine-all"(_msg, ctx) {
-    ctx = beginUserAction(ctx);
     if (!requirePermissions(REFINE_PERMS, ctx)) return;
     try {
       const chatId = await getActiveChatIdFor(ctx.userId);
@@ -171,7 +158,6 @@ export const refineHandlers: HandlerMap = {
   },
 
   async "use-stage-version"(msg, ctx) {
-    ctx = beginUserAction(ctx);
     if (!requirePermissions(UNDO_PERMS, ctx, msg.messageId)) return;
     hlog.debug(
       ctx.userId,
