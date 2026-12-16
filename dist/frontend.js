@@ -2568,7 +2568,6 @@ var spindle_default = {
 
 // src/constants.ts
 var HONE_VERSION = spindle_default.version;
-var HONE_MINIMUM_LUMIVERSE_VERSION = spindle_default.minimum_lumiverse_version;
 var DEFAULT_PROFILE_ID = "__default__";
 var HEAD_COLLECTION_ID = "__head__";
 
@@ -6639,15 +6638,6 @@ function setup(ctx) {
             variant: "danger"
           }).catch(() => {});
         }
-        break;
-      case "host-version-warning":
-        ctx.ui.showConfirm({
-          title: "Update Lumiverse",
-          message: msg.message,
-          confirmLabel: "OK",
-          cancelLabel: "Dismiss",
-          variant: "warning"
-        }).catch(() => {});
         break;
     }
   });

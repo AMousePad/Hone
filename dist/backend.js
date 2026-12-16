@@ -108,11 +108,10 @@ var init_spindle = __esm(() => {
 });
 
 // src/constants.ts
-var HONE_VERSION, HONE_MINIMUM_LUMIVERSE_VERSION, DEFAULT_PROFILE_ID = "__default__", HEAD_COLLECTION_ID = "__head__";
+var HONE_VERSION, DEFAULT_PROFILE_ID = "__default__", HEAD_COLLECTION_ID = "__head__";
 var init_constants = __esm(() => {
   init_spindle();
   HONE_VERSION = spindle_default.version;
-  HONE_MINIMUM_LUMIVERSE_VERSION = spindle_default.minimum_lumiverse_version;
 });
 
 // src/hlog.ts
