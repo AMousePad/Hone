@@ -86,7 +86,7 @@ var init_permissions = __esm(() => {
 var spindle_default;
 var init_spindle = __esm(() => {
   spindle_default = {
-    version: "0.2.5",
+    version: "0.2.6",
     name: "Hone",
     identifier: "hone",
     author: "Mousepad",

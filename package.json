@@ -1,6 +1,6 @@
 {
   "name": "hone-lumiverse",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "private": true,
   "scripts": {
     "gen:assets": "bun scripts/gen-asset-modules.ts",
