@@ -2546,7 +2546,7 @@ function createSettingsPage(_ctx, sendToBackend) {
 }
 // spindle.json
 var spindle_default = {
-  version: "0.2.6",
+  version: "0.2.7",
   name: "Hone",
   identifier: "hone",
   author: "Mousepad",
